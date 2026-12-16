@@ -180,6 +180,14 @@ always taken before a road by a trip that may ride, whatever lies beyond it.
   joined or not (the code tests only what is on the tile). Here a step from one tile of road, highway or track to the
   next needs a lane that leaves the one for the other (`TRBLKATT`), so that every trip is one a car or a train could
   drive. It moves the traffic figures little (Farmsville 1.08 to 1.00, Berlin 1.25 to 1.26, in a year's run).
+  Two things keep it from stopping trips the game lets through:
+  - On a tile of railway alone every lane is the railway's. The blocks tell a track's lanes from a road's by their
+    height over the ground (79/256 of a tile), which a bridge's deck and the top of a two-step slope do not keep;
+    read so, every railway bridge and many slopes had no way on for a train (32 tiles in Berlin, 129 in Frankfurt),
+    and a station whose line crossed one was cut off from the rest of the line.
+  - A tile a lane does not lead to is passed over without being marked as tried, as the game marks a tile it cannot
+    use. Marked, a track met side-on (where a line ends at a crossing beside another line's curve) was closed to the
+    trip when it came to it again along its own lane.
 
 ## Estimates
 
