@@ -20,8 +20,25 @@ const CITY_PLANNER = 0xc28d0b6e;
 // The bytes of one entry: the key's three numbers, then built and unlocked.
 const ENTRY = 14;
 
-// Whether the object between `start` and `end` reads as the City Planner's record.
-function looksLikeRecord(raw, view, start, end) {
+// Whether an entry is the game's own: a building's key and two bytes of 0 or 1.
+function gameEntry(raw, view, at) {
+  return (
+    view.getUint32(at, true) === BUILDING_TYPE &&
+    view.getUint32(at + 4, true) === BUILDING_GROUP &&
+    raw[at + 12] <= 1 &&
+    raw[at + 13] <= 1
+  );
+}
+
+// Whether an entry is one a mod adds to the record: sc3kre's landmark locks (LANDMARK_LOCKS.md in
+// its re/analysis) put a landmark unlocked by its rules here as the landmark's key, 0 and 'L'.
+// The game skips any key that is not a reward's, and so do the City Planner's rules here.
+const modEntry = (raw, at) => raw[at + 12] === 0 && raw[at + 13] === 0x4c;
+
+// Whether the object between `start` and `end` reads as the City Planner's record.  `known` says
+// the list of records names it: then any entry goes, as the game passes over any it does not
+// know; looked for by its shape, every entry must be the game's own or a mod's of that shape.
+function looksLikeRecord(raw, view, start, end, known = false) {
   if (start + 12 > end) {
     return false;
   }
@@ -29,14 +46,9 @@ function looksLikeRecord(raw, view, start, end) {
   if (end - start !== 12 + count * ENTRY) {
     return false;
   }
-  for (let k = 0; k < count; k++) {
+  for (let k = 0; k < count && !known; k++) {
     const at = start + 12 + k * ENTRY;
-    if (
-      view.getUint32(at, true) !== BUILDING_TYPE ||
-      view.getUint32(at + 4, true) !== BUILDING_GROUP ||
-      raw[at + 12] > 1 ||
-      raw[at + 13] > 1
-    ) {
+    if (!gameEntry(raw, view, at) && !modEntry(raw, at)) {
       return false;
     }
   }
@@ -62,7 +74,7 @@ export function findRewards(raw, view, marks, plannerList = -1) {
   for (let at = last; at + 16 <= raw.length; at++) {
     if (view.getUint32(at, true) === LAYER && view.getUint32(at + 4, true) === CITY_PLANNER) {
       const to = view.getUint32(at + 12, true);
-      if (marks.includes(to) && looksLikeRecord(raw, view, to, endOf(to))) {
+      if (marks.includes(to) && looksLikeRecord(raw, view, to, endOf(to), true)) {
         start = to;
       }
       break;
@@ -88,18 +100,27 @@ export function findRewards(raw, view, marks, plannerList = -1) {
   }
   const end = endOf(start);
   const items = [];
+  const others = [];
   for (let at = start + 12; at < end; at += ENTRY) {
-    items.push({ id: view.getUint32(at + 8, true), built: raw[at + 12], unlocked: raw[at + 13] });
+    if (gameEntry(raw, view, at)) {
+      items.push({ id: view.getUint32(at + 8, true), built: raw[at + 12], unlocked: raw[at + 13] });
+    } else {
+      others.push(raw.slice(at, at + ENTRY));
+    }
   }
-  return { start, end, items };
+  return { start, end, items, others };
 }
 
-// The record's bytes for these entries ([{ id, built, unlocked }]), with the head it had.
+// The record's bytes for these entries ([{ id, built, unlocked }]), with the head it had, and
+// after them the entries that are not the game's (record.others) as the file had them, where the
+// mod that wrote them puts its own.
 export function packRewards(raw, record, items) {
-  const out = new Uint8Array(12 + items.length * ENTRY);
+  const others = record.others || [];
+  const out = new Uint8Array(12 + (items.length + others.length) * ENTRY);
   const view = new DataView(out.buffer);
   out.set(raw.subarray(record.start, record.start + 8));
-  view.setUint32(8, items.length, true);
+  view.setUint32(8, items.length + others.length, true);
+  others.forEach((entry, k) => out.set(entry, 12 + (items.length + k) * ENTRY));
   items.forEach((item, k) => {
     const at = 12 + k * ENTRY;
     view.setUint32(at, BUILDING_TYPE, true);

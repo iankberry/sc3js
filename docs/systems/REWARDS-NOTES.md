@@ -124,6 +124,11 @@ list of records at the end of the file has type 0x206c6e7c and group 0xc28d0b6e.
 
 - The game writes only entries with a flag set, and skips a key it does not know when it reads the
   file. Every one of the 38 bundled cities has the record, 276 entries in all.
+- sc3kre's landmark locks add entries of their own: a landmark's key, built 0, unlocked `'L'` (its
+  `re/analysis/LANDMARK_LOCKS.md`). The port keeps any entry that is not a reward's as it came and writes
+  it after the rewards, where the mods put theirs (`findRewards` `others`, `checkmodsaves`). Found by its
+  place in the list of records, the record takes any entry; found by its shape, only rewards' entries and
+  those of the locks.
 - The built flag is "a building of that kind stands" in every file.
 - The port reads the record when a city is opened and writes it back when the city is saved. An
   unchanged city is written back byte for byte. When objects change size, the save rewrites the list

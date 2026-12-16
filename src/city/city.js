@@ -59,9 +59,11 @@ export class City {
     const cityEntry = (this.bigEntry = file.entries.find(
       (entry) => entry.type === 0x035f62a4 && entry.group === 1,
     ));
-    // add-on sets this city uses: three slots = building set, flora set, landscape (land colours)
+    // add-on sets this city uses: three slots = building set, flora set, landscape (land colours).
+    // The game's record is number 1 of its kind; a mod may keep a record of its own beside it
+    // under the same type (sc3kre's building styles, 0x5354594c), which is not the sets.
     this.sets = { building: null, flora: null, landscape: null };
-    const setsEntry = file.entries.find((entry) => entry.type === 0x4525a6e2);
+    const setsEntry = file.entries.find((entry) => entry.type === 0x4525a6e2 && entry.group === 1);
     if (setsEntry) {
       const data = file.get(setsEntry);
       const setId = (i) => {
