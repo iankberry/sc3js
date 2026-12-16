@@ -802,8 +802,9 @@ export const craftMoving = {
     return list;
   },
 
-  // Everything to draw: { x, y, h, dx, dy, ground, art, frame, fade } for each plane, ship and
-  // helicopter, with the wake behind a ship under way.
+  // Everything to draw: { x, y, h, dx, dy, ground, art, frame, fade, afloat } for each plane, ship,
+  // boat and helicopter, with the wake behind a ship or boat under way; afloat for what is on the
+  // water.
   craftList() {
     const list = [];
     const spot = { x: 0, y: 0, h: 0, dx: 0, dy: 0 };
@@ -832,9 +833,10 @@ export const craftMoving = {
           art: ship.wake,
           frame: Math.floor(this.time / WAKE_STEP + ship.n) % WAKE_FRAMES,
           fade: ship.fade,
+          afloat: true,
         });
       }
-      list.push({ ...spot, ground: spot.h, art: ship.art, fade });
+      list.push({ ...spot, ground: spot.h, art: ship.art, fade, afloat: true });
     }
     // the boats (boats.js), with a wake behind
     for (const boat of this.boats || []) {
@@ -856,9 +858,10 @@ export const craftMoving = {
           art: boat.wake,
           frame: Math.floor(this.time / WAKE_STEP + boat.n) % WAKE_FRAMES,
           fade: boat.fade,
+          afloat: true,
         });
       }
-      list.push({ x: boat.x, y: boat.y, h, dx, dy, ground: h, art: boat.art, fade });
+      list.push({ x: boat.x, y: boat.y, h, dx, dy, ground: h, art: boat.art, fade, afloat: true });
     }
     for (const heli of this.helis || []) {
       list.push({

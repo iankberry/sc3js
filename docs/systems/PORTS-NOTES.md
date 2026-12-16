@@ -184,7 +184,11 @@ boat's); the window of four tiles taken as the middle of a tile eased towards th
 0x1000f017, were not read). The order the piers are listed in is the city's list of buildings. The byte the game also
 compares before it counts a pier near another seaport (0x1000fba1, the occupant's slot 0xa0 then 0x1c) was not
 followed. The wake's five drawings change every fifth of a second. Runways, strips, piers and sea walls lie flat and
-hide no plane or ship.
+hide no plane or ship. A ship, a boat or a wake passes under the bridges (road, railroad and highway) and the power
+lines over the water: where a bridge's picture covers it and both its front edges are nearer than the ship's middle,
+the bridge hides it, so it is out of sight under the deck and behind it; what rides on a bridge is hidden by none
+(`render/scene.js` `SPAN_FAMILY`, `motion/paint.js`). Which of a long ship's pixels go under is judged by its middle
+point, as for every moving thing; the order the game draws its craft in with the bridges was not read.
 
 ## Helicopters
 
@@ -235,7 +239,9 @@ figures in Sacramento (1 on the edge, every other tile with a neighbour of less,
 to a row of piers, each berth on the sea and its way going down the figures to the edge; a ship's life (in to 6 tiles
 and its length off the berth, berthed, turned about at the 7th tile facing out, out and gone); about one seaport in
 two with a ship ready as it is made (59 of 120 over 40 seeds); the wakes by length; a marina built by the port closes
-its water in the city's bits and undo opens it again.
+its water in the city's bits and undo opens it again. Section 9: a ship under and behind a bridge of each kind the saved cities hold
+over open water (road, arch, long suspension, railroad, highway, power line over water) is hidden by it, one in front
+of it is not, and what rides on it shows.
 
 ## Sounds
 
