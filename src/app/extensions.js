@@ -7,7 +7,8 @@ import { setSetting, settings } from './settings.js';
 import { state } from './state.js';
 
 // Every extension: its id (the key under the `extensions` setting), the words our settings window
-// shows for it, and a line on what it changes.
+// shows for it, a line on what it changes, and `page: 'game'` for one only the game page has (the
+// viewer's Rules tab leaves it out).
 export const EXTENSIONS = [
   {
     id: 'zones',
@@ -19,7 +20,20 @@ export const EXTENSIONS = [
       'are in a record of its own that the game passes over: in the game they are plain ' +
       'industrial zones.',
   },
+  {
+    id: 'undo',
+    name: 'Undo and redo',
+    about:
+      'Ctrl+Z (⌘Z on a Mac) takes back the last change made with a tool, its price given back, and ' +
+      'Shift+Ctrl+Z (⇧⌘Z) makes it again, up to 60 changes. Only what the city has not moved on ' +
+      'from can be taken back: once the simulation changes the city itself (a building goes up or ' +
+      'comes down, a fire or a disaster), the changes before it stay. Nothing goes into a city file.',
+    page: 'game',
+  },
 ];
+
+// The extensions a page has: the viewer, `page` 'viewer', leaves out those of the game page.
+export const extensionsOf = (page) => EXTENSIONS.filter((one) => !one.page || one.page === page);
 
 // Whether an extension is on.
 export const extensionOn = (id) => settings.extensions[id] === true;

@@ -108,7 +108,7 @@ build, or rests on estimates, is in [`reviews/COMPLETION-INVENTORY.md`](reviews/
   [`systems/FIRE-ENGINES-NOTES.md`](systems/FIRE-ENGINES-NOTES.md), [`ui/EMERGENCY-NOTES.md`](ui/EMERGENCY-NOTES.md)).
 - **Scenarios**: all thirteen play by their scripts in the game's windows, and can be saved part way
   ([`systems/SCENARIO-NOTES.md`](systems/SCENARIO-NOTES.md), [`formats/SCENARIO-FILES-NOTES.md`](formats/SCENARIO-FILES-NOTES.md)).
-- **Beyond the game**, opt-in: clean industry and farm zones ([`systems/EXTENSIONS-NOTES.md`](systems/EXTENSIONS-NOTES.md)).
+- **Beyond the game**, opt-in: clean industry and farm zones, and undo and redo on the game page ([`systems/EXTENSIONS-NOTES.md`](systems/EXTENSIONS-NOTES.md)).
 
 ## Advisers, news and data
 

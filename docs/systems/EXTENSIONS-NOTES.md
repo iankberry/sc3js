@@ -7,6 +7,7 @@ What matters most for any of them is whether a city file can carry what the port
 | Extension (id) | What it does | The game's rule it departs from |
 | --- | --- | --- |
 | Clean industry and farm zones (`zones`) | Four more industrial zones: light, medium and dense clean industry, and farms. Only clean works grow on the first three, only farms on the fourth; they answer the same industrial demand. | The game's industrial developer draws among dirty and clean classes by its chances, and starts a farm only on light industry where the air and water allow, falling back to other industry. In the game the tagged zones are plain industry. |
+| Undo and redo (`undo`, game page only) | Ctrl+Z (⌘Z) takes back the last change made with a tool, price included; Shift+Ctrl+Z (⇧⌘Z) makes it again; up to 60 changes. | The game has no undo. |
 
 ## The switch
 
@@ -17,7 +18,7 @@ What matters most for any of them is whether a city file can carry what the port
 - The port's settings window has a page "Beyond the game" with a switch and a line for each extension
   (`game/settings/settings-window.js`, `#extensionrows` in `game/game.html`).
 - The viewer's Rules tab has the same switches under "Beyond the game" (`ui/rules.js`), reading and writing the
-  same setting, and its zone list gains the extension's zones while it is on (`ui/controls.js`).
+  same setting, all but those marked `page: 'game'` (`extensionsOf('viewer')`; the viewer has its own undo), and its zone list gains the extension's zones while it is on (`ui/controls.js`).
 - The simulation reads the switches from `sim.extensions`. Both pages give every city they open the one object
   `state.extensions` (`app/loading.js`), and `syncExtensions` changes it in place when a switch moves, so a city
   already running follows. A simulation made anywhere else (every check) gets `{}`: all off.
@@ -146,3 +147,34 @@ comes back as plain industry. `game/frame/zone-tags-kept.js` keeps a copy:
 
 `game-extensions` part 6 saves a city with a clean zone, opens the same city as the game would save it, puts the zone
 back, then leaves it and finds the copy gone and no question the next time.
+
+## Undo and redo
+
+`game/frame/undo.js`, keys in `game/input.js`. The editor already keeps the city as it was before each change
+(`edit/editor.js` `begin`, the last 60), and the viewer's undo puts that snapshot back whole. On the game page the
+clock runs while the player builds and the simulation changes the city on its own: in a growing city a building goes
+up nearly every day, and the simulation empties the editor's stack each time it does (`sim.js` `step`). Putting a
+whole snapshot back would also take back the simulation's days and the money that came in.
+
+So each change is kept as what it did. After a tool's change (`settle` in `game/frame/tools.js` calls `changeMade`),
+the editor's snapshot from before the change and one taken now are compared:
+
+- the places whose zone, zone tag, trees or blocked bit changed (tile by tile), and whose ground or water changed
+  (corner by corner), with the value before and after;
+- the buildings and the pieces of each network that the change put down or took away (by the record itself: the
+  editor replaces a record it changes, it never edits one in place);
+- every tile those touch, and which buildings and pieces stood on them before and after;
+- the price (the funds before less the funds after) and the connections to the neighbours, where they changed.
+
+Undo checks that the city is still as the change left it on those tiles: every value it changed is the one it set,
+and the buildings and pieces on its tiles are the ones it left. Then it puts the values back, takes away what the
+change put down, puts back what it took away, and gives the price back. Funds that came in or went out since stay.
+Redo is the same the other way round. The keys are the page's only while the switch is on; in the Dutch and German
+key lists Ctrl+Z is a window of the game's (Ordinances, Neighbors), which the switch takes over. ⌘Z is never one of
+the game's.
+
+A change whose tiles were changed since (a building grew on a tile just zoned, a developer or a disaster changed a
+zone) is refused with the game's refusal sound, and the history before it is dropped. Nothing is written into a
+city file. `game-undo` lays zones and takes them back and makes them again with the switch off and on, with money
+coming in between, after ten days of the simulation growing buildings elsewhere, refuses one whose tile was changed
+since, and takes a road and a bulldozed building back to the city exactly as it was.

@@ -23,6 +23,7 @@ import { cellAt, centreInFrame, deskAt, deskScale, ui } from './screen.js';
 import { oursOpen, toggleOurs } from './settings/settings-window.js';
 import { takerKey, takerPointer, takerUp } from './snapshots/snapshot-taker.js';
 import { closeList } from './frame/toolbar.js';
+import { takeBack } from './frame/undo.js';
 import {
   asking,
   dropStroke,
@@ -570,6 +571,17 @@ export function listenForInput() {
     // while our window is open, or one of the game's must be answered, the keys are its own;
     // the opening screens have none
     if (oursOpen() || ui.opening || (ui.desk && ui.desk.windows.some((win) => win.modal))) {
+      return;
+    }
+    // beyond the game: Ctrl+Z (Cmd+Z) undoes, with Shift redoes, where the switch is on (undo.js)
+    if (
+      !ui.terrainEdit &&
+      (event.ctrlKey || event.metaKey) &&
+      !event.altKey &&
+      event.key.toLowerCase() === 'z' &&
+      takeBack(!event.shiftKey)
+    ) {
+      event.preventDefault();
       return;
     }
     // the Terrain Edit screen has no frame: the game's keys for the frame's windows wait for it

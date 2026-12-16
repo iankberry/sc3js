@@ -21,6 +21,7 @@ import { toolOutcome } from '../../sound/tool-sounds.js';
 import { showQuery } from './query-window.js';
 import { deskAt, ui } from '../screen.js';
 import { placedNews } from '../news/ticker.js';
+import { changeMade } from './undo.js';
 
 const zone = (zoneCode, pointer) => ({ tool: 'zone', zoneCode, pointer });
 
@@ -520,6 +521,7 @@ function settle(done) {
   if (done.changed) {
     hand.edits++;
     cityChanged();
+    changeMade();
     if (done.placed) {
       soundEvent(SOUND_EVENT.placed, done.placed[0], done.placed[1]);
     } else {
