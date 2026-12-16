@@ -236,9 +236,11 @@ export const moverPlacing = {
         const [sx, sy, u, v] = scene.point(c.x, c.y, c.ground);
         const count = out.length;
         push(sprite, sx, sy, u, v, above * scene.heightStep, solid, null, above > 0);
-        // the runways, strips, piers and sea walls lie flat: they hide no plane or ship
+        // the runways, strips, piers and sea walls lie flat: they hide no plane or ship; a ship,
+        // a boat or a wake is on the water, under the bridges, which hide it (Scene.item's span)
         if (out.length > count) {
           out[count].over = this.flatPieces;
+          out[count].afloat = !!c.afloat;
         }
       }
     }
@@ -929,7 +931,8 @@ export const moverPlacing = {
 // its surface shows (ow pixels wide, top left at (ox, oy)) and vis the list it returned.  A mover
 // is hidden where the picture shows something that stands in front of the ground it is on: a
 // building, a tree or a highway whose two front edges are both nearer the viewer than that point,
-// or land more than two rows nearer; and all of it is hidden when its own patch of ground is behind
+// or land more than two rows nearer (a bridge or a power line over the water hides only a ship, a
+// boat or a wake); and all of it is hidden when its own patch of ground is behind
 // a hill, unless it is up in the air (a swarm, a crop duster, a plane), where a bank or a hill in
 // front of the ground under it hides only the part of it that the hill covers.  So what passes under a highway is out of sight under it, and what rides on a highway is
 // hidden by no highway.
@@ -995,6 +998,7 @@ export function paintMovers(px, w, h, x0, y0, own, ownWidth, ownHeight, ox, oy, 
               if (owner > 0) {
                 const item = visible[owner - 1].item;
                 hide =
+                  !(item.span && !mover.afloat) &&
                   !(mover.skip && item.ref === mover.skip) &&
                   !(item.raised && mover.high) &&
                   !(mover.over && item.ref && mover.over.has(item.ref.id)) &&

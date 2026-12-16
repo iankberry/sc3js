@@ -42,6 +42,10 @@
 //     far end; one seaport in two has a ship ready to leave when it is made.  The wakes go by
 //     length: none behind the tanker and the battleship, the small one behind the barge.  A pier
 //     base and a marina put down here close their water in the city's own bits.
+//  9. Under a bridge.  A ship on the water under a bridge of each kind the saved cities have over
+//     open water (road, railroad, highway, and the power line over water) is hidden where the
+//     bridge's picture covers it, and so is one behind it; one in front shows over it; something
+//     that rides on the bridge (not on the water) shows over it too.
 // usage: node checks/checkports.mjs [game folder]  (default: game/ at the top of the
 // repository)
 import fs from 'node:fs';
@@ -59,7 +63,9 @@ import {
   SHIP_MAKERS,
   WAKES,
 } from '../src/motion/rules.js';
+import { paintMovers } from '../src/motion/paint.js';
 import { Scene } from '../src/render/scene.js';
+import { Surface } from '../src/render/surface.js';
 import { ABANDONED, OCCUPIED } from '../src/sim/rules.js';
 import { MARINA } from '../src/sim/growth/parks.js';
 import { AIRPORT, AIR_ZONE, SEAPORT, SEA_ZONE } from '../src/sim/transport/ports.js';
@@ -759,5 +765,129 @@ const report = {};
   );
   report.sea = { edge, deepSteps, harbours: motion.harbours.length, ready: ready + '/' + tries };
   console.log('8. the ways over the sea and the ships:', JSON.stringify(report.sea));
+}
+// ----- 9. under a bridge -----
+{
+  const NET = 0xa317745f;
+  const SPANS = [16003, 16004, 16007, 17003, 17204, 17106];
+  const familyOf = (piece) => {
+    const occupant = assets.occupant(NET, piece.id);
+    return occupant && occupant.get(0x65) ? occupant.get(0x65)[0] : 0;
+  };
+  // A ship's pixels that fall on a bridge's picture, and how many of those show, with the ship
+  // `offset` tiles across the bridge from `piece`: on the water (afloat) or riding (not).
+  const trial = (city, piece, across) => {
+    const editor = new Editor(city, assets);
+    const motion = new Motion(city, assets, editor, null, { seed: 5 });
+    motion.craftSurvey();
+    const scene = new Scene(city, assets, 4, 0, {});
+    scene.build();
+    const h = city.waterAt(piece.x, piece.y);
+    const [cx, cy] = scene.point(piece.x + 0.5, piece.y + 0.5, h);
+    const W = 700;
+    const H = 400;
+    const surf = new Surface(W, H, Math.round(cx - W / 2), Math.round(cy - H * 0.6));
+    surf.own = new Int32Array(W * H);
+    const visible = scene.render(surf);
+    const art = motion.shipMade().art;
+    const paint = (offset, afloat) => {
+      const x = piece.x + 0.5 + across[0] * offset;
+      const y = piece.y + 0.5 + across[1] * offset;
+      motion.craftList = () => [
+        { x, y, h, dx: across[0], dy: across[1], ground: h, art, fade: 1, afloat },
+      ];
+      const list = motion.movers(scene, surf.ox, surf.oy, surf.ox + W, surf.oy + H);
+      const px = surf.px.slice();
+      paintMovers(px, W, H, surf.ox, surf.oy, surf.own, W, H, surf.ox, surf.oy, visible, list);
+      // the ship: the one craft in the list (the only mover the runways and piers do not hide)
+      const m = list.find((mover) => mover.over === motion.flatPieces);
+      let over = 0;
+      let shown = 0;
+      for (let r = 0; r < m.sprite.h; r++) {
+        for (let c = 0; c < m.sprite.w; c++) {
+          const sx = m.x + c - surf.ox;
+          const sy = m.y + r - surf.oy;
+          const tag = sx >= 0 && sy >= 0 && sx < W && sy < H ? surf.own[sy * W + sx] : 0;
+          if (m.sprite.px[r * m.sprite.w + c] >>> 24 && tag > 0 && visible[tag - 1].item.span) {
+            over++;
+            shown += px[sy * W + sx] !== surf.px[sy * W + sx] ? 1 : 0;
+          }
+        }
+      }
+      return { over, shown };
+    };
+    return {
+      under: paint(0, true),
+      behind: paint(-2, true),
+      front: paint(2, true),
+      riding: paint(0, false),
+    };
+  };
+  // for each kind, the first piece in the saved cities with its neighbours along the bridge of its
+  // kind and open water two tiles each way across it where a ship by it falls on its picture (a
+  // power line's wires are high: a ship under them need not reach them, or a tower may stand in
+  // front)
+  const found = new Map();
+  for (const file of files) {
+    if (found.size === SPANS.length) {
+      break;
+    }
+    const city = new City(new Uint8Array(fs.readFileSync(file)));
+    assets.use(city.sets);
+    const kinds = new Map(city.nets[0].map((piece) => [piece.y * city.N + piece.x, piece]));
+    const kindAt = (x, y) => {
+      const piece = kinds.get(y * city.N + x);
+      return piece ? familyOf(piece) : 0;
+    };
+    // open water on all four corners of a tile
+    const open = (x, y) =>
+      x >= 0 &&
+      y >= 0 &&
+      x < city.N &&
+      y < city.N &&
+      [0, 1].every((i) =>
+        [0, 1].every((j) => city.waterAt(x + i, y + j) > city.landAt(x + i, y + j)),
+      );
+    const tried = new Map();
+    for (const piece of city.nets[0]) {
+      const family = familyOf(piece);
+      if (!SPANS.includes(family) || found.has(family) || (tried.get(family) || 0) >= 6) {
+        continue;
+      }
+      const alongX =
+        kindAt(piece.x - 1, piece.y) === family && kindAt(piece.x + 1, piece.y) === family;
+      const alongY =
+        kindAt(piece.x, piece.y - 1) === family && kindAt(piece.x, piece.y + 1) === family;
+      const across = alongX ? [0, 1] : [1, 0];
+      if (
+        !(alongX || alongY) ||
+        ![-2, -1, 0, 1, 2].every((o) => open(piece.x + across[0] * o, piece.y + across[1] * o))
+      ) {
+        continue;
+      }
+      tried.set(family, (tried.get(family) || 0) + 1);
+      const seen = trial(city, piece, across);
+      if (seen.under.over + seen.behind.over > 0) {
+        found.set(family, { file, piece, seen });
+      }
+    }
+  }
+  must(found.size >= 4, 'too few kinds of bridge over open water in the saved cities');
+  const counts = {};
+  for (const [family, { file, piece, seen }] of found) {
+    const { under, behind, front, riding } = seen;
+    const where = ' (' + family + ', ' + path.basename(file) + ' ' + [piece.x, piece.y] + ')';
+    must(under.shown === 0, 'a ship shows over the bridge it is under' + where);
+    must(behind.shown === 0, 'a ship shows over the bridge in front of it' + where);
+    must(
+      front.over === 0 || front.shown > 0,
+      'a ship in front of a bridge is hidden by it' + where,
+    );
+    // (a soft edge blended over a pixel of the same colour leaves it as it was)
+    must(riding.shown > riding.over * 0.99, 'a bridge hides what rides on it' + where);
+    counts[family] = [path.basename(file), under.over, behind.over, front.over, riding.shown];
+  }
+  report.spans = counts;
+  console.log('9. under a bridge:', JSON.stringify(counts));
 }
 console.log(JSON.stringify(report));

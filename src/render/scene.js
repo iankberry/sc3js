@@ -52,6 +52,13 @@ const TUNNEL_FAMILY = 16006;
 
 const HIGHWAY_FAMILY = new Set([...DECK_FAMILY, TUNNEL_FAMILY, RAMP_FAMILY, 17204, 17205]);
 
+// The pieces that stand over the water: the road bridges (Golden Gate, Brooklyn, Harbour and the
+// long suspension's), the railroad bridge, the highway bridge (its family also holds the
+// interchange's pieces, which stand on land) and the power line over water.  A ship or a boat
+// passes under them, so they hide what floats behind and under them; what rides on them they do
+// not hide.
+const SPAN_FAMILY = new Set([16002, 16003, 16004, 16007, 17003, 17204, 17106]);
+
 export const DECK = 4;
 
 // One view of a city: a zoom, a rotation and the options for what is shown.
@@ -359,6 +366,7 @@ export class Scene {
     // highway beside a park) or of its back corner does not give.  (All the game's buildings are
     // square; one that is not goes with the nearer of the two corners' rows, an estimate.)
     // fu, fv: its front edges in view coordinates; flat: lies on the ground and hides nothing;
+    // span: stands over the water, and hides only what floats (SPAN_FAMILY);
     // deck: how far above its ground a highway's piece carries its roadway (see deckOf), and tile,
     // the map tile it is on
     const family = type === NET ? occupant.get(0x65)[0] : 0;
@@ -368,6 +376,7 @@ export class Scene {
         ? this.deckOf(id, pieceRot)
         : 0;
     const raised = deck > DECK - 0.01 && (DECK_FAMILY.has(family) || family === RAMP_FAMILY);
+    const span = SPAN_FAMILY.has(family);
     const item = {
       picture,
       scale,
@@ -380,8 +389,9 @@ export class Scene {
       label,
       fu: u0 + seenWidth,
       fv: v0 + seenDepth,
-      flat: type === NET && !raised,
+      flat: type === NET && !raised && !span,
       raised,
+      span,
     };
     if (HIGHWAY_FAMILY.has(family)) {
       item.tile = [x, y];
