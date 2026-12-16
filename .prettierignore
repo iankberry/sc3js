@@ -1,0 +1,15 @@
+# Build and test output
+dist/
+tests/out/
+node_modules/
+package-lock.json
+# The page's markup is laid out by hand: Prettier's HTML layout is hard to read where elements must not have
+# white space between them.  Its styles are in a .css file, which Prettier does format.
+*.html
+# The game's files and this computer's own; the notes and the Python tools, which keep their own layout.
+game/
+local/
+previews/
+docs/
+tools/
+*.md

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SC3JS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/*STYLES*/
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="view"></canvas></div>
+<div id="start" class="screen">
+  <h1>SC3JS</h1>
+  <p>This page plays SimCity 3000 Unlimited with the artwork and data of your own copy of the game. Nothing is uploaded; the files are read on this computer.</p>
+  <p class="disclaimer">SC3JS is an open-source project, not affiliated with or endorsed by Electronic Arts or Maxis. SimCity is a trademark of Electronic Arts.</p>
+  <p id="startnote" role="status" hidden></p>
+  <button id="reopen" class="big" hidden></button>
+  <label id="choose" class="btn big"><span id="choosetext">Choose the game folder</span><input id="folder" type="file" webkitdirectory multiple></label>
+  <p id="pickhelp">Pick the <b>game</b> folder (the one that contains <b>Apps</b> and <b>Cities</b>). The browser will ask to confirm reading about 3,500 files.</p>
+  <label id="chooseinstaller" class="btn"><span>Use the game&rsquo;s installer instead</span><input id="installer" type="file" accept=".exe,.bin" multiple></label>
+  <p id="installerhelp">No installed game, as on a Mac? Pick GOG&rsquo;s installer, <b>setup_simcity_3000_unlimited_&hellip;.exe</b> (and its <b>.bin</b> files, if it came with any). The page reads the game out of it without running it, which takes a little while.</p>
+  <label id="keeprow" class="chk" hidden><input id="keep" type="checkbox"> Keep a copy of the game&rsquo;s files in this browser, so the page opens without asking for the folder or installer (about 450 MB with its sound)</label>
+  <button id="back" hidden>Back to the city</button>
+</div>
+<div id="loading" class="screen"><h1 id="loadmsg">Reading game data</h1></div>
+<button id="gear" title="Settings and information (the key under Esc)" aria-label="Settings and information" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10.17 4.62 L10.64 1.89 L13.36 1.89 L13.83 4.62 L15.92 5.49 L18.19 3.89 L20.11 5.81 L18.51 8.08 L19.38 10.17 L22.11 10.64 L22.11 13.36 L19.38 13.83 L18.51 15.92 L20.11 18.19 L18.19 20.11 L15.92 18.51 L13.83 19.38 L13.36 22.11 L10.64 22.11 L10.17 19.38 L8.08 18.51 L5.81 20.11 L3.89 18.19 L5.49 15.92 L4.62 13.83 L1.89 13.36 L1.89 10.64 L4.62 10.17 L5.49 8.08 L3.89 5.81 L5.81 3.89 L8.08 5.49 Z M12 8.3 A3.7 3.7 0 1 0 12 15.7 A3.7 3.7 0 1 0 12 8.3 Z"/></svg></button>
+<div id="notice" role="status" hidden></div>
+<div id="fps" aria-hidden="true" hidden></div>
+<div id="openingnote" role="status" hidden></div>
+<div id="ours" hidden>
+  <div id="oursbox" class="ourbox" role="dialog" aria-modal="true" aria-labelledby="ourstitle">
+    <header>
+      <h2 id="ourstitle">SC3JS <span>settings</span></h2>
+      <button id="oursclose" aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+    </header>
+    <nav id="ourstabs" role="tablist" aria-orientation="vertical">
+      <button id="tabgeneral" role="tab" aria-selected="true" aria-controls="pagegeneral">General</button>
+      <button id="tabcities" role="tab" aria-selected="false" aria-controls="pagecities">Saved cities</button>
+      <button id="tabfiles" role="tab" aria-selected="false" aria-controls="pagefiles">Game files</button>
+      <button id="tabextras" role="tab" aria-selected="false" aria-controls="pageextras">Beyond the game</button>
+      <button id="tabcheats" role="tab" aria-selected="false" aria-controls="pagecheats">Cheats</button>
+      <button id="tabkeys" role="tab" aria-selected="false" aria-controls="pagekeys">Keys</button>
+      <button id="tabinfo" role="tab" aria-selected="false" aria-controls="pageinfo">Information</button>
+      <p id="oursbuild"></p>
+    </nav>
+    <div id="pagegeneral" class="ourpage" role="tabpanel" aria-labelledby="tabgeneral">
+      <section>
+        <h3>The game&rsquo;s own settings</h3>
+        <p><button id="openprefs">Open the game&rsquo;s Preferences&hellip;</button></p>
+        <p class="hint">Sound and music, traffic and people, tips and autosaves.</p>
+      </section>
+      <section>
+        <h3>Display</h3>
+        <fieldset id="scalerow" class="segments">
+          <legend>Size of the game&rsquo;s windows</legend>
+          <label><input type="radio" name="scale" value="1"><span>1&times;</span></label>
+          <label><input type="radio" name="scale" value="2"><span>2&times;</span></label>
+          <label><input type="radio" name="scale" value="3"><span>3&times;</span></label>
+        </fieldset>
+        <p class="hint">The city keeps its own size and zooms; only the windows and bars grow, in whole pixels.</p>
+        <p><button id="fullnow">Full screen</button> <span class="hint"><kbd>Alt</kbd> + <kbd>Enter</kbd> (<kbd>Option</kbd> + <kbd>Return</kbd> on a Mac)</span></p>
+        <label class="chk"><input id="fullatstart" type="checkbox"> Go full screen on the first click after the page opens</label>
+        <label class="chk"><input id="edgescroll" type="checkbox"> In full screen, move the view when the pointer is at an edge of the screen</label>
+      </section>
+      <section>
+        <h3>While playing</h3>
+        <label class="chk"><input id="pauseaway" type="checkbox"> Pause the city while another window is in front</label>
+        <p class="hint">The clock goes on at its speed when you come back. A hidden tab stops the city in any case.</p>
+        <label class="chk"><input id="showfps" type="checkbox"> Show frames a second in the top right corner</label>
+      </section>
+      <section>
+        <h3>Language</h3>
+        <p><select id="language" aria-label="The game&rsquo;s language"></select></p>
+        <p class="hint">The game&rsquo;s words and key names; in English (UK) its cars keep left. What a language lacks is read in English.</p>
+        <p id="languagenote" role="status" hidden>The new language comes in when the page opens again. <button id="languagenow">Open the page again now</button></p>
+      </section>
+      <section>
+        <h3>Reset</h3>
+        <p><button id="resetours">Put every setting back as it came</button></p>
+        <p class="hint">These and the game&rsquo;s Preferences, and where its windows were left. Saved cities are kept.</p>
+      </section>
+    </div>
+    <div id="pagecities" class="ourpage" role="tabpanel" aria-labelledby="tabcities" hidden>
+      <p id="citiesnote" class="hint" role="status"></p>
+      <div id="citylists"></div>
+      <section>
+        <p><button id="importcities">Bring in city files&hellip;</button> <button id="exportall">Export all saved cities (zip)</button></p>
+        <p id="citiesstatus" role="status"></p>
+        <p id="storageline" class="hint"></p>
+      </section>
+    </div>
+    <div id="pagefiles" class="ourpage" role="tabpanel" aria-labelledby="tabfiles" hidden>
+      <section>
+        <h3>Where the game is read from</h3>
+        <p id="folderline"></p>
+        <p id="folderbuttons"><button id="changefolder">Choose another folder</button> <button id="forgetfolder">Forget it</button></p>
+        <p id="copyline" class="hint" hidden></p>
+      </section>
+    </div>
+    <div id="pageextras" class="ourpage" role="tabpanel" aria-labelledby="tabextras" hidden>
+      <p class="hint">Pieces SC3JS adds to SimCity 3000. Each is off until turned on here; with all of them off the page plays and saves as the game does.</p>
+      <div id="extensionrows"></div>
+    </div>
+    <div id="pagecheats" class="ourpage" role="tabpanel" aria-labelledby="tabcheats" hidden>
+      <p class="hint">Each button does what typing its words into the game&rsquo;s cheat box does (<kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd>); nothing a cheat sets is kept with the city.</p>
+      <p id="cheatnocity" class="hint" hidden>Cheats work on a city: open one first.</p>
+      <p id="cheatstatus" role="status"></p>
+      <div id="cheatgroups"></div>
+    </div>
+    <div id="pagekeys" class="ourpage" role="tabpanel" aria-labelledby="tabkeys" hidden>
+      <section>
+        <h3>Ours</h3>
+        <dl class="keys">
+          <dt><kbd>`</kbd></dt><dd>this window (the key under Esc)</dd>
+          <dt><kbd>Esc</kbd></dt><dd>closes this window, or the game&rsquo;s window in front</dd>
+          <dt><kbd>Alt</kbd> + <kbd>Enter</kbd></dt><dd>full screen, and back</dd>
+          <dt><kbd>+</kbd> <kbd>&minus;</kbd> and the arrow keys</dt><dd>zoom and move the view, for a keyboard with no number pad</dd>
+        </dl>
+      </section>
+      <section>
+        <h3>The game&rsquo;s</h3>
+        <dl class="keys">
+          <dt><kbd>R</kbd> <kbd>T</kbd> <kbd>L</kbd> <kbd>I</kbd></dt><dd>road, rail, power lines, pipes</dd>
+          <dt><kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd></dt><dd>residential zones</dd>
+          <dt><kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>commercial zones</dd>
+          <dt><kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd></dt><dd>industrial zones</dd>
+          <dt><kbd>V</kbd> <kbd>B</kbd> <kbd>U</kbd></dt><dd>de-zone, bulldozer, trees</dd>
+          <dt><kbd>P</kbd> <kbd>F</kbd></dt><dd>police, fire station</dd>
+          <dt><kbd>/</kbd> <kbd>,</kbd> <kbd>.</kbd></dt><dd>pause and go on, slower, faster</dd>
+          <dt><kbd>1</kbd> to <kbd>5</kbd></dt><dd>the zooms</dd>
+          <dt><kbd>Page Up</kbd> <kbd>Page Down</kbd></dt><dd>turn the map</dd>
+          <dt><kbd>Space</kbd></dt><dd>brings the place under the pointer to the middle</dd>
+          <dt><kbd>Esc</kbd></dt><dd>puts the tool away</dd>
+          <dt><kbd>Ctrl</kbd> + <kbd>S</kbd></dt><dd>saves the city in this browser</dd>
+        </dl>
+      </section>
+    </div>
+    <div id="pageinfo" class="ourpage" role="tabpanel" aria-labelledby="tabinfo" hidden>
+      <div id="infobody"></div>
+      <section>
+        <h3>For a report</h3>
+        <p><button id="copyreport">Copy all of this as text</button> <span id="copied" role="status"></span></p>
+      </section>
+      <section>
+        <h3>The viewer</h3>
+        <p><a id="viewerlink" href="SC3JS-Viewer.html" target="_blank" rel="noopener">Open the viewer</a>, the test page with its bar of tools and panels, where a fault is looked into. It reads the same game folder.</p>
+      </section>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+const BUILD_STAMP = /*BUILD*/;
+</script>
+<script>
+"use strict";
+/*BUNDLE*/
+</script>
+</body>
+</html>

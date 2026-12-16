@@ -1,0 +1,42 @@
+# Publishes the landing page in site/ to GitHub Pages, with the two built pages under play/, whenever
+# either changes on main. The built pages hold no game data: players choose their own copy of the game.
+name: Landing page
+
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'src/**', 'build.py', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the pages
+        run: |
+          python3 build.py
+          mkdir -p _site/play
+          cp -r site/. _site/
+          cp dist/SC3JS.html dist/SC3JS-Viewer.html _site/play/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

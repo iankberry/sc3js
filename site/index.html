@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SC3JS</title>
+<meta name="claude:search" content="Landing page for SC3JS, an open-source re-implementation of SimCity 3000 Unlimited in JavaScript that runs in the browser from the player's own copy of the game. It explains what the project is, what you need, how to play or build it, the simulation sandbox, and links to the source and the notes, with screenshots of cities drawn by the port. Periwinkle and white, in the spirit of the game's late-nineties interface.">
+<link rel="canonical" href="https://sc3js.com/">
+<meta name="description" content="SC3JS is a complete, playable re-implementation of SimCity 3000 Unlimited in JavaScript. Bring your own copy of the game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121433);
+--ink:light-dark(#15173a,#eceeff);
+--soft:light-dark(#4a4d78,#b9bce8);
+--peri:light-dark(#9ea3f7,#2b2f82);
+--peri2:light-dark(#e6e7ff,#1b1e55);
+--line:light-dark(#c9cbf5,#3a3e8c);
+--accent:light-dark(#3a3fc8,#aeb2ff);
+--btn:light-dark(#15173a,#eceeff);
+--btnink:light-dark(#ffffff,#15173a);
+--chrome:light-dark(#eef0ff,#23266a);
+--chrome2:light-dark(#ffffff,#171a4c);
+--code:light-dark(#15173a,#0a0b22);
+--codeink:#e6e7ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit;text-underline-offset:3px}
+h1,h2,h3{margin:0;font-weight:800}
+h1{font-size:clamp(26px,2.6vw,34px);line-height:1.2;letter-spacing:-.01em}
+h2{font-size:clamp(30px,3.6vw,44px);line-height:1.05;letter-spacing:-.01em}
+h3{font-size:20px;line-height:1.25}
+p{margin:0}
+code{font:15px/1.5 "JetBrains Mono",ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+nav{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding:14px max(5vw,16px);background:var(--peri)}
+nav .mark{font-weight:800;font-size:22px;text-decoration:none;margin-right:auto}
+nav a:not(.mark){font-weight:600;text-decoration:none;padding:10px 0}
+nav a:not(.mark):hover{text-decoration:underline}
+nav .gh{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0}
+nav .gh svg{width:26px;height:26px;fill:currentColor}
+
+.hero{background:var(--peri)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,64px);align-items:center}
+.hero .text{display:grid;gap:22px}
+.lede{font-size:clamp(18px,1.5vw,20px);line-height:1.5;max-width:32em}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:800;text-decoration:none;border:2px solid var(--btn)}
+.btn.main{background:var(--btn);color:var(--btnink)}
+.btn:hover{transform:translateY(-1px)}
+.small{font-size:14px;color:var(--soft)}
+.hero .small{color:inherit;opacity:.85}
+
+.browser{margin:0;border-radius:12px;overflow:hidden;background:var(--chrome);box-shadow:0 24px 64px rgba(20,22,80,.35);border:1px solid rgba(20,22,80,.18)}
+.bar{display:flex;align-items:center;gap:14px;padding:10px 14px}
+.dots{display:flex;gap:7px;flex:none}
+.dots i{width:12px;height:12px;border-radius:50%;background:#ff5f57}
+.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+.url{flex:1;background:var(--chrome2);border-radius:8px;padding:5px 12px;font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.browser img{width:100%;height:auto;aspect-ratio:16/10}
+
+.notice{background:var(--ink);color:var(--bg);padding-block:20px}
+.notice .wrap{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline}
+.notice strong{font-size:19px}
+
+.need .wrap{display:grid;gap:36px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.card{background:var(--peri2);border-radius:12px;padding:26px;display:grid;gap:12px;align-content:start}
+.card .or{font-weight:800;color:var(--accent)}
+.intro{max-width:40em;color:var(--soft);font-size:18px}
+
+.steps{list-style:none;margin:0;padding:0;display:grid;counter-reset:s}
+.steps li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:18px;padding:22px 0;border-top:1px solid var(--line);counter-increment:s}
+.steps li:last-of-type{border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);font-weight:800;font-size:40px;line-height:1;color:var(--accent)}
+.steps li>div{display:grid;gap:10px;align-content:start}
+pre{margin:0;background:var(--code);color:var(--codeink);border-radius:8px;padding:14px 16px;overflow-x:auto}
+pre code{overflow-wrap:normal;white-space:pre}
+kbd{font:600 14px/1 Figtree,system-ui,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:2px 6px;background:var(--peri2)}
+.use .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(24px,4vw,64px)}
+.use .side{display:grid;gap:16px;align-content:start}
+.build{display:grid;gap:12px;padding-top:28px}
+
+.gallery{background:var(--peri2)}
+.gallery .wrap{display:grid;gap:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
+.grid figure{margin:0;display:grid;gap:10px}
+.grid img{border-radius:8px;aspect-ratio:16/10;width:100%;height:auto;box-shadow:0 8px 28px rgba(20,22,80,.18)}
+.grid figcaption{font-size:15px;color:var(--soft)}
+
+.viewer .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,64px);align-items:center;border:2px solid var(--line);border-radius:16px;padding:clamp(24px,4vw,48px)}
+.viewer .text{display:grid;gap:16px}
+
+.state .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:clamp(28px,4vw,64px)}
+.state .col{display:grid;gap:16px;align-content:start}
+.state ul{margin:0;padding-left:1.1em;display:grid;gap:8px}
+
+footer{background:var(--peri);font-size:15px}
+footer .wrap{display:grid;gap:14px}
+footer .links{display:flex;flex-wrap:wrap;gap:8px 24px;font-weight:600}
+
+@media(max-width:860px){.hero .wrap,.use .wrap,.viewer .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.btn:hover{transform:none}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+  <a class="mark" href="#top">SC3JS</a>
+  <a href="#start">Getting started</a>
+  <a href="#screens">Screenshots</a>
+  <a href="#docs">Docs</a>
+  <a class="gh" href="https://github.com/iankberry/sc3js" aria-label="SC3JS on GitHub" title="SC3JS on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+</nav>
+
+<header class="hero band" id="top">
+  <div class="wrap">
+    <div class="text">
+      <h1>A complete, playable re-implementation of SimCity 3000 Unlimited in JavaScript</h1>
+      <p class="lede">It runs in your browser and reads the artwork, sounds and cities from your own copy of the game, on your computer. Nothing is uploaded.</p>
+      <div class="btns">
+        <a class="btn main" href="play/SC3JS.html">Play in your browser</a>
+        <a class="btn" href="https://github.com/iankberry/sc3js">Source on GitHub</a>
+      </div>
+      <p class="small">This is an independent fan project. Not affiliated with or endorsed by Electronic Arts or Maxis.</p>
+    </div>
+    <figure class="browser">
+      <div class="bar" aria-hidden="true">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span class="url">sc3js.com/play/SC3JS.html</span>
+      </div>
+      <img src="img/berlin.webp" width="2000" height="1250" alt="Berlin in SC3JS, in a browser window: a river city of towers, parks and bridges seen from above, with the game's toolbar on the right and the information bar along the bottom.">
+    </figure>
+  </div>
+</header>
+
+<section class="notice band" aria-label="Game files">
+  <div class="wrap">
+    <strong>No game files are included.</strong>
+    <span>You need a complete copy of SimCity 3000 Unlimited. The app reads it from your computer and keeps it locally in your browser.</span>
+  </div>
+</section>
+
+<section class="need band" id="need">
+  <div class="wrap">
+    <div style="display:grid;gap:14px">
+      <h2>What you need</h2>
+      <p class="intro">This project is only the engine: code, tests and notes. The game itself, every picture, sound, text and city, comes from a copy you own.</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <h3>A game folder</h3>
+        <p>A complete SimCity 3000 Unlimited installation: the folder that holds <code>Apps</code> and <code>Cities</code>. Point the page at it and it opens.</p>
+      </div>
+      <div class="card">
+        <p class="or">Or, on a Mac or Linux</p>
+        <h3>GOG's installer</h3>
+        <p>No Windows needed. Choose GOG's <code>setup_simcity_3000_unlimited_….exe</code> and the page reads the game straight out of it, without running or unpacking anything, in about ten seconds.</p>
+      </div>
+      <div class="card">
+        <h3>Chrome or Firefox</h3>
+        <p>Tested in current Chrome and Firefox. Other browsers may work but are not tested. In Chrome the page remembers your folder; in Firefox it can keep a copy of the game's files in the browser instead.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="use band" id="start">
+  <div class="wrap">
+    <div class="side">
+      <h2>Getting started</h2>
+      <p class="intro">The simplest steps required to get the game right now in your web browser. See the <a href="https://github.com/iankberry/sc3js#readme">README</a> for more details such as running it locally, the checks and tests, and how the code is laid out.</p>
+      <p><a href="https://github.com/iankberry/sc3js#readme">Read the README</a></p>
+    </div>
+    <div>
+      <ol class="steps">
+        <li><div>
+          <h3>Open the game page</h3>
+          <p><a href="play/SC3JS.html">Play in your browser</a>, in Chrome or Firefox. The page is the whole engine; your game stays on your computer.</p>
+        </div></li>
+        <li><div>
+          <h3>Choose your game</h3>
+          <p>Pick your game folder, or choose “Use the game's installer instead” and pick GOG's <code>.exe</code>. The title screen follows, and you can load a city or start a new one.</p>
+        </div></li>
+        <li><div>
+          <h3>Play the game</h3>
+          <p><kbd>Alt</kbd> + <kbd>Enter</kbd> (<kbd>Option</kbd> + <kbd>Return</kbd> on a Mac) plays full screen, sharp on high-resolution screens. The gear in the top left corner opens the port's own settings.</p>
+        </div></li>
+        <li><div>
+          <h3>Save your game</h3>
+          <p>You can save (or autosave) your game within the browser or export it to a <code>.sc3</code> file.</p>
+        </div></li>
+      </ol>
+      <div class="build">
+        <h3>Or build it yourself</h3>
+        <p>Python 3 is all the build needs. Then open <code>dist/SC3JS.html</code>.</p>
+        <pre><code>git clone https://github.com/iankberry/sc3js
+cd sc3js
+python3 build.py</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="gallery band" id="screens">
+  <div class="wrap">
+    <h2>Screenshots</h2>
+    <p class="small">These screenshots show SC3JS running with a retail copy of the game.</p>
+    <div class="grid">
+      <figure>
+        <img src="img/main-menu.webp" width="1440" height="900" loading="lazy" alt="The main menu in SC3JS: buttons drawn as maps floating over a city, for Start New City, Load City, Starter Town, Play Scenario, Real City Terrain, Preferences and Exit.">
+        <figcaption>The main menu, drawn from the game's own pictures.</figcaption>
+      </figure>
+      <figure>
+        <img src="img/raxville-zoomed-out.webp" width="1440" height="900" loading="lazy" alt="A large player-built city in SC3JS seen at the farthest zoom: districts of towers and homes around a big lake and rivers, crossed by red suspension bridges.">
+        <figcaption>A city of half a million, all the way zoomed out.</figcaption>
+      </figure>
+      <figure>
+        <img src="img/london-z3.webp" width="1440" height="900" loading="lazy" alt="London in SC3JS at a closer zoom: a suspension bridge and a red rail bridge cross the river, with a marina, a square and Big Ben on the bank.">
+        <figcaption>London, with its bridges and marina.</figcaption>
+      </figure>
+      <figure>
+        <img src="img/madison-z4.webp" width="1440" height="900" loading="lazy" alt="Madison in SC3JS at the closest zoom: an art deco tower, a domed civic building with fountains, palm trees, a rail line and people in the street.">
+        <figcaption>Madison at the closest zoom, the street life running.</figcaption>
+      </figure>
+      <figure>
+        <img src="img/disaster-fire.webp" width="1440" height="900" loading="lazy" alt="A fire in Berlin in SC3JS at the closest zoom: flames and smoke rising from a block of buildings by the river.">
+        <figcaption>A fire breaking out in Berlin.</figcaption>
+      </figure>
+      <figure>
+        <img src="img/seoul-budget.webp" width="1440" height="900" loading="lazy" alt="Seoul in SC3JS with the Budget window open over the city, showing departments, sliders and the year's estimates.">
+        <figcaption>Seoul, with the Budget window open.</figcaption>
+      </figure>
+      <figure>
+        <img src="img/settings-window.webp" width="1440" height="900" loading="lazy" alt="London in SC3JS with the port's own settings window open, showing tabs for general settings, saved cities, game files, cheats, keys and information.">
+        <figcaption>The port's own settings window, over London.</figcaption>
+      </figure>
+      <figure>
+        <img src="img/viewer-inspect.webp" width="1440" height="900" loading="lazy" alt="The SC3JS viewer over Sacramento: a toolbar along the top, a rail of tools on the left and the Inspect panel on the right listing every simulation layer at the building clicked.">
+        <figcaption>The viewer, inspecting every layer of the simulation at one building.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="viewer band" id="viewer">
+  <div class="wrap">
+    <div class="text">
+      <h2>The viewer</h2>
+      <p>Beside the game page sits the viewer: a sandbox for testing the simulation. It runs the same engine without the game's interface, with a bar of tools for putting things down, watching the simulation's layers and stepping the clock. It is where the port was built, and it is still taking shape.</p>
+    </div>
+    <div class="btns">
+      <a class="btn" href="play/SC3JS-Viewer.html">Open the viewer</a>
+    </div>
+  </div>
+</section>
+
+<section class="state band" id="docs">
+  <div class="wrap">
+    <div class="col">
+      <h2>Further development</h2>
+      <p>All of the game rules come from the game itself: its code, settings files and saved cities. Most of it is there and accurate to the original game. You still might see small differences from the original, some mechanics that rely on estimates, and even some parts that are missing.</p>
+      <p>The completion inventory lists what is still left to build or is built on estimates. If you find something that plays differently from the game or have an issue with a saved city, feel free to open an issue. Pull requests are also welcome.</p>
+      <div class="btns">
+        <a class="btn" href="https://github.com/iankberry/sc3js/blob/main/docs/reviews/COMPLETION-INVENTORY.md">What is left</a>
+        <a class="btn" href="https://github.com/iankberry/sc3js/issues">Issues</a>
+      </div>
+    </div>
+    <div class="col">
+      <h2>Other notes</h2>
+      <p>Every part of the game has a note in the <a href="https://github.com/iankberry/sc3js/tree/main/docs">docs</a> directory: what the game does, where it was read, what the port does and in which module, and which figures are still estimates.</p>
+      <ul>
+        <li><a href="https://github.com/iankberry/sc3js/blob/main/docs/README.md">The index of notes</a>: the game's file formats, the simulation, the city view, the interface and sound.</li>
+        <li><a href="https://github.com/iankberry/sc3js/blob/main/docs/FEATURES.md">Feature by feature</a>, each with the note that has its rules.</li>
+        <li><a href="https://github.com/iankberry/sc3js/blob/main/docs/dev/CODE-LAYOUT.md">The code's layout</a> and <a href="https://github.com/iankberry/sc3js/blob/main/docs/dev/TESTING.md">the checks and tests</a>, before you change anything.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <div class="links">
+      <a href="https://github.com/iankberry/sc3js">GitHub</a>
+      <a href="https://github.com/iankberry/sc3js/blob/main/LICENSE">MIT licence</a>
+      <a href="https://github.com/iankberry/sc3js/tree/main/docs">Docs</a>
+    </div>
+    <p>SC3JS's own code and notes are under the MIT licence. SimCity and SimCity 3000 are trademarks of Electronic Arts. SC3JS is an independent project and is not affiliated with, endorsed by or connected to Electronic Arts or Maxis in any way. The game and everything in it remain Electronic Arts' property, and none of it is in this project or on this site.</p>
+  </div>
+</footer>
+
+</body>
+</html>

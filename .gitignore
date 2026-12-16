@@ -1,0 +1,37 @@
+# ---- Game data: nothing from the original game is ever committed ----
+# Your unpacked copy lives here for the checks and tests.
+/game
+# The game's own file types, wherever they turn up (saved cities, sprite and resource archives, settings, palettes).
+*.[sS][cC]3
+*.[sS][tT]3
+*.[sS][cC][tT]
+*.[sS][nN][rR]
+*.[dD][aA][tT]
+*.[iI][xX][fF]
+*.[pP][aA][kK]
+*.[bB][mM][pP]
+*.[iI][nN][iI]
+*.[eE][xX][eE]
+*.[dD][lL][lL]
+# The game's sound: Maxis XA files, its WAV loops and its ambience scripts.
+*.[xX][aA]
+*.[wW][aA][vV]
+*.[fF][sS][cC]
+# Pictures made from the game's artwork: decoded sprite sheets, renders, screenshots, video frames.
+/previews/
+/docs/images/
+# A place for anything else that should stay on this computer.
+/local/
+
+# ---- Build and test output ----
+/dist/
+/tests/out/
+node_modules/
+
+# ---- macOS and editors ----
+.DS_Store
+.idea/
+.vscode/
+
+# Python's compiled copies of the tools, made when one is run.
+__pycache__/

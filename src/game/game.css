@@ -1,0 +1,476 @@
+/* The game page's styles.  build.py puts them into game.html.  What is drawn in the game's own
+   look is on the canvas; what is styled here is ours: the start and loading screens (until stage
+   3 gives the page the game's own), the gear, and the settings window, which is never to be taken
+   for part of the game. */
+:root {
+  color-scheme: dark;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  color: #e8eaf0;
+  font:
+    14px/1.45 -apple-system,
+    BlinkMacSystemFont,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  overflow: hidden;
+}
+#stage {
+  position: fixed;
+  inset: 0;
+  background: #000;
+}
+/* The canvas is given its size in the script: a whole number of screen pixels for each of its
+   own, shown without smoothing. */
+#view {
+  display: block;
+  image-rendering: pixelated;
+  cursor: default;
+  touch-action: none;
+}
+#view.drag {
+  cursor: grabbing;
+}
+.screen {
+  position: fixed;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  box-sizing: border-box;
+  text-align: center;
+  background: #1b2030;
+  z-index: 2;
+}
+#start {
+  display: flex;
+}
+#start.over {
+  background: rgba(20, 24, 36, 0.9);
+}
+.screen h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+.screen p {
+  margin: 0;
+  max-width: 560px;
+  color: #c3c8d6;
+}
+#startnote {
+  color: #ffd27a;
+}
+/* the line saying the project is not EA's */
+.screen p.disclaimer {
+  font-size: 12px;
+  color: #8a90a0;
+}
+button,
+.btn,
+select,
+input[type='text'] {
+  font: inherit;
+  color: #e8eaf0;
+  background: #2c3448;
+  border: 1px solid #4a5470;
+  border-radius: 6px;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+input[type='text'] {
+  cursor: text;
+  padding: 4px 8px;
+}
+button:disabled,
+input:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button:hover,
+.btn:hover {
+  background: #38425c;
+}
+button:focus-visible,
+.btn:focus-within,
+select:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 2px solid #8fb4ff;
+  outline-offset: 2px;
+}
+button[aria-pressed='true'] {
+  background: #4a62a8;
+  border-color: #8fa6e8;
+}
+.big {
+  font-size: 16px;
+  padding: 10px 22px;
+  background: #3d5aa8;
+  border-color: #7f97dd;
+}
+.big:hover {
+  background: #4a69bf;
+}
+.btn input[type='file'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.btn {
+  position: relative;
+  display: inline-block;
+}
+.chk {
+  display: block;
+  max-width: 560px;
+  color: #c3c8d6;
+}
+/* the box for keeping a copy is hidden where the browser keeps a handle instead */
+.chk[hidden] {
+  display: none;
+}
+/* The gear in the corner, always there (ours).  Its picture is drawn in game.html, so that it
+   sits in the middle of the circle whatever fonts the computer has. */
+#gear {
+  position: fixed;
+  left: 8px;
+  top: 8px;
+  z-index: 3;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(24, 28, 36, 0.85);
+  color: #e8eaf0;
+  opacity: 0.9;
+}
+#gear svg {
+  display: block;
+}
+#gear:hover,
+#gear:focus-visible,
+#gear[aria-expanded='true'] {
+  opacity: 1;
+}
+#notice {
+  position: fixed;
+  left: 50%;
+  top: 14px;
+  transform: translateX(-50%);
+  z-index: 3;
+  background: rgba(24, 28, 36, 0.92);
+  border: 1px solid #4a5470;
+  border-radius: 8px;
+  padding: 6px 14px;
+  pointer-events: none;
+}
+/* The frame counter of ours in the top right corner (settings/page-extras.js). */
+#fps {
+  position: fixed;
+  right: 8px;
+  top: 8px;
+  z-index: 3;
+  background: rgba(24, 28, 36, 0.8);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: #c3d6a8;
+  pointer-events: none;
+}
+/* A line of ours under the game's opening screens: what is being read, where the game would
+   have closed. */
+#openingnote {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 1;
+  color: #aab2c8;
+  font-size: 13px;
+  pointer-events: none;
+  text-shadow: 0 1px 2px #000;
+}
+/* Our settings window: a title bar, the tabs down the left, the page shown on the right.  It keeps
+   one size whatever the page, so that the tabs stay put; a long page scrolls inside it. */
+#ours {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+#ours[hidden] {
+  display: none;
+}
+.ourbox {
+  margin: 44px 0 0 12px;
+  width: min(760px, calc(100vw - 24px));
+  height: min(560px, calc(100vh - 60px));
+  display: grid;
+  grid-template-columns: 168px 1fr;
+  grid-template-rows: auto 1fr;
+  background: rgba(24, 28, 36, 0.99);
+  border: 1px solid #4a5470;
+  border-radius: 10px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.ourbox header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 16px;
+  border-bottom: 1px solid #333b4f;
+}
+.ourbox h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  flex: 1;
+}
+.ourbox h2 span {
+  font-weight: 400;
+  color: #9aa2b8;
+}
+#ourstabs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 8px;
+  border-right: 1px solid #333b4f;
+  background: rgba(0, 0, 0, 0.18);
+  overflow: auto;
+}
+#ourstabs [role='tab'] {
+  text-align: left;
+  background: transparent;
+  border-color: transparent;
+  color: #c3c8d6;
+  padding: 6px 10px;
+}
+#ourstabs [role='tab']:hover {
+  background: #2c3448;
+}
+#ourstabs [role='tab'][aria-selected='true'] {
+  background: #3d5aa8;
+  border-color: #7f97dd;
+  color: #fff;
+}
+#oursbuild {
+  margin: auto 0 0;
+  padding: 8px 10px 0;
+  font-size: 11px;
+  color: #6f7790;
+  overflow-wrap: anywhere;
+}
+.ourpage {
+  overflow: auto;
+  padding: 4px 18px 14px;
+}
+.ourpage[hidden] {
+  display: none;
+}
+/* the cross is drawn in game.html, so that it sits in the middle whatever fonts the computer has */
+#oursclose {
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+#oursclose svg {
+  display: block;
+}
+.hint {
+  color: #9aa2b8;
+  font-size: 12.5px;
+}
+.ourpage section {
+  padding: 10px 0 6px;
+}
+.ourpage section + section {
+  border-top: 1px solid #333b4f;
+}
+.ourbox h3 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9fb4ee;
+}
+.ourbox p {
+  margin: 6px 0;
+}
+#oursbox fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+#oursbox legend {
+  padding: 0;
+  margin-bottom: 6px;
+}
+/* radio buttons shown as one row of joined buttons */
+.segments label {
+  position: relative;
+  display: inline-block;
+}
+.segments input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.segments span {
+  display: inline-block;
+  min-width: 44px;
+  text-align: center;
+  padding: 5px 12px;
+  background: #2c3448;
+  border: 1px solid #4a5470;
+  margin-right: -1px;
+  cursor: pointer;
+}
+.segments label:first-of-type span {
+  border-radius: 6px 0 0 6px;
+}
+.segments label:last-of-type span {
+  border-radius: 0 6px 6px 0;
+}
+.segments input:checked + span {
+  background: #3d5aa8;
+  border-color: #7f97dd;
+  position: relative;
+}
+.segments input:focus-visible + span {
+  outline: 2px solid #8fb4ff;
+  outline-offset: 2px;
+}
+/* the Saved cities page (game/settings/saved-cities.js) */
+.cityrow {
+  padding: 6px 0;
+}
+.cityrow + .cityrow {
+  border-top: 1px solid #2a3142;
+}
+.cityrow p {
+  margin: 2px 0;
+}
+.cityname {
+  font-weight: 600;
+}
+.citytag {
+  font-weight: 400;
+  font-size: 11.5px;
+  color: #c3d6a8;
+  border: 1px solid #5d6e48;
+  border-radius: 4px;
+  padding: 0 5px;
+}
+.citybuttons {
+  display: flex;
+  gap: 6px;
+}
+.citybuttons button {
+  padding: 2px 10px;
+  font-size: 13px;
+}
+button.danger {
+  background: #8a2f2f;
+  border-color: #c25a5a;
+}
+#citiesstatus {
+  min-height: 1.2em;
+  color: #c3d6a8;
+}
+.keys {
+  display: grid;
+  grid-template-columns: 11em 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+.keys dd {
+  margin: 0;
+  color: #c3c8d6;
+}
+kbd {
+  font: inherit;
+  font-size: 12px;
+  background: #2c3448;
+  border: 1px solid #4a5470;
+  border-radius: 4px;
+  padding: 0 5px;
+}
+#infobody table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+#infobody th {
+  text-align: left;
+  font-weight: 400;
+  color: #9aa2b8;
+  width: 46%;
+  padding: 1px 8px 1px 0;
+  vertical-align: top;
+}
+#infobody td {
+  padding: 1px 0;
+  overflow-wrap: anywhere;
+}
+.ourbox a {
+  color: #9fc0ff;
+}
+/* The Cheats page of our settings window (game/settings/cheat-list.js). */
+#cheatstatus {
+  min-height: 1.2em;
+  color: #c3d6a8;
+}
+.cheathead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.cheatrow .hint {
+  margin: 2px 0 8px;
+}
+.cheatname {
+  color: #c3c8d6;
+  font-style: italic;
+}
+.cheatnumber {
+  width: 6em;
+}
+.cheatwords {
+  flex: 1;
+  min-width: 10em;
+}
+.cheatstate {
+  color: #9fb4ee;
+  font-size: 12.5px;
+}
+.tickerwords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}

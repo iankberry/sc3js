@@ -1,0 +1,29 @@
+{
+  "name": "sc3js",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "SC3JS: an open-source engine that plays SimCity 3000 Unlimited in the browser from your own copy of the game.",
+  "scripts": {
+    "build": "python3 build.py",
+    "serve": "python3 serve.py",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "node checks/checksave.mjs && node checks/checkrules.mjs && node checks/checkedit.mjs && node checks/checkall.mjs && node checks/checkjoins.mjs",
+    "test": "node run.mjs tests",
+    "check:all": "node run.mjs checks",
+    "verify": "node run.mjs",
+    "verify:changed": "node run.mjs --changed",
+    "verify:release": "node run.mjs --release"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "globals": "^17.14.0",
+    "playwright": "^1.50.0",
+    "prettier": "^3.10.1"
+  }
+}
