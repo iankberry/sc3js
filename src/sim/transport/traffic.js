@@ -498,7 +498,15 @@ export const trafficking = {
         (f & HIGHWAY_TILE && exits.highway.has(at) ? HIGHWAY_EXIT : 0) |
         (f & RAIL_TILE && exits.rail.has(at) ? RAIL_EXIT : 0);
       const block = assets.blocks.get(((piece.id << 8) | (piece.pos >>> 30)) >>> 0);
-      outs[k] |= block ? block.roadOut | (block.railOut << 4) : 0xff;
+      // The block tells a railway's lanes from a road's by their height over its ground
+      // (assets/movers.js), which a bridge's deck and the top of a railway's slope do not keep:
+      // on a piece that is railway alone every lane is the railway's.
+      const railOnly = (f & (RAIL_TILE | ROAD_TILE | HIGHWAY_TILE)) === RAIL_TILE;
+      outs[k] |= !block
+        ? 0xff
+        : railOnly
+          ? (block.roadOut | block.railOut) << 4
+          : block.roadOut | (block.railOut << 4);
       count.road += f & ROAD_TILE ? 1 : 0;
       count.highway += f & HIGHWAY_TILE ? 1 : 0;
       count.rail += f & RAIL_TILE ? 1 : 0;
@@ -980,15 +988,16 @@ export const trafficking = {
           continue;
         }
         const f = flags[k];
-        let next = f ? enter(mode, prev, f) : 0;
+        const next = f ? enter(mode, prev, f) : 0;
         // from one tile of road, highway or track to the next only where a lane leaves the one
         // for the other (not the game's rule: see above)
         if (next && onLane && !(f & STATION_TILE) && k !== here) {
           const x = k % N;
           const y = (k - x) / N;
           const side = x < hereX ? 0 : y < hereY ? 1 : x > hereX ? 2 : 3;
+          // not marked as tried: the tile may still be come to from another side
           if (!((outs[here] >> (mode === BY_TRAIN ? side + 4 : side)) & 1)) {
-            next = 0;
+            continue;
           }
         }
         if (!next) {

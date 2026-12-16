@@ -10,7 +10,8 @@
 //     year of trips, every building on each Monday of a month's first four weeks.  The average traffic on its road tiles must
 //     come to about what the game saved (the middle city within a fifth, two cities in three
 //     within 0.6 to 1.7 times), tile for tile it must go with the game's (correlation), and the
-//     subway must be used about as much as the game's where there is one.  The table is printed.
+//     subway must be used about as much as the game's where there is one.  A train may leave
+//     every tile of railway, bridges and slopes among them.  The table is printed.
 //  4. The walk itself, on a ring road laid on empty land with one home and one factory.  A trip
 //     takes the busier way round, and the other way once the first is at the game's annoyance
 //     level; it costs what the game's base figures and divisors make it; counted, it adds the
@@ -176,6 +177,16 @@ for (const f of files) {
     off <= 0.02 * net.count.road,
     path.basename(f) + ": the game's traffic lies off the roads on " + off + ' tiles',
   );
+  // a train may leave every tile of railway alone by some side, a bridge's and a slope's too,
+  // whose lanes are not at a track's height over the ground
+  let shut = 0;
+  for (let k = 0; k < N * N; k++) {
+    const kinds = net.flags[k] & (RAIL_TILE | ROAD_TILE | HIGHWAY_TILE | STATION_TILE);
+    if (kinds === RAIL_TILE && !(net.outs[k] >> 4)) {
+      shut++;
+    }
+  }
+  must(shut === 0, path.basename(f) + ': ' + shut + ' tiles of railway no train may leave');
   for (const which of ['shown', 'today']) {
     for (const plane of sim.jam[which]) {
       plane.fill(0);
