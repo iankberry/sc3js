@@ -4,7 +4,7 @@
 // building can be placed whatever the year, no petitioner waits for an answer, the engineers
 // build without asking and no disaster comes by itself.  The switches are kept in the browser;
 // ?game in the address turns every one on for that visit (the browser tests open the page so).
-import { EXTENSIONS, extensionOn, setExtension, syncExtensions } from '../app/extensions.js';
+import { extensionOn, extensionsOf, setExtension, syncExtensions } from '../app/extensions.js';
 import { state } from '../app/state.js';
 import { $ } from './state.js';
 
@@ -164,7 +164,7 @@ export function wireRules() {
     showRules();
   };
   // the pieces beyond the game: kept in the settings both pages share (app/settings.js)
-  for (const one of EXTENSIONS) {
+  for (const one of extensionsOf('viewer')) {
     const row = document.createElement('label');
     row.className = 'rule';
     const words = document.createElement('span');
@@ -223,7 +223,7 @@ export function showRules() {
       (sim.fires.length > 0 || sim.riots.length > 0 || sim.stormy())
     );
   }
-  for (const one of EXTENSIONS) {
+  for (const one of extensionsOf('viewer')) {
     $('ext-' + one.id).checked = extensionOn(one.id);
   }
   const sandbox = RULES.every((rule) => !rules[rule.id]);

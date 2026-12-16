@@ -187,8 +187,12 @@ stone corridor reverberation on half the horns, an estimate of the sound card's 
   if one turns up.
 - **Extensions** (`EXTENSIONS-NOTES.md`): pieces beyond the game, each off until switched on in the settings
   window's "Beyond the game" page. With all of them off the page plays and saves as the game does. A city opened
-  on the game page with clean industry or farm zones in its record switches that extension on and says so. Left:
-  opening a file with them in the game (3.3).
+  on the game page with clean industry or farm zones in its record switches that extension on and says so. Undo
+  and redo on the game page are one of them, taking back a tool's change alone while the clock runs. Left: opening
+  a file with them in the game (3.3).
+- **Cities saved with sc3kre's mods** (`SAVED-CITY-NOTES.md`, `REWARDS-NOTES.md`): the mods' record of building
+  styles and the landmark locks' entries in the rewards record are read past and written back as they came
+  (`checkmodsaves`). Not tried on a city the modded game saved. S.
 - **Not counted here:** the Building Architect (`Baapp.exe`, `BACustom`, `BARender`) and the Scenario Creator
   (`ScenarioCreator`) are programs beside the game, not parts of it (`docs/ui/INTERFACE-NOTES.md`). Customize Your City reads
   what the first one makes. A native Mac app is not planned.

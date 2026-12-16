@@ -58,6 +58,20 @@ You can also open files from anywhere on your computer. The Load window's **Open
 cities (`.sc3`), starter towns and terrains (`.st3`, `.sct`) and scenarios (`.snr`), from the original game or anyone
 else. A file opened that way is added to the browser's saved cities, and the file on disk is never changed.
 
+## Beyond the game
+
+SC3JS adds a few things the original game doesn't have. Each is off until you turn it on in the **Beyond the game**
+tab of the settings window, and with all of them off the game plays and saves exactly as the original does.
+
+- **Clean industry and farm zones.** Four more industrial zones that grow only clean industry, or only farms, and
+  answer the game's own industrial demand. A city saved with them still opens in the original game, where they are
+  plain industrial zones.
+- **Undo and redo.** `Ctrl+Z` (`⌘Z` on a Mac) takes back your last change with a tool and gives its price back, and
+  `Shift+Ctrl+Z` (`⇧⌘Z`) puts it back, up to 60 changes, while the city keeps running around it.
+
+[`EXTENSIONS-NOTES.md`](docs/systems/EXTENSIONS-NOTES.md) has the details: how each works and what it keeps in a
+city file.
+
 ## The viewer
 
 [The viewer](https://sc3js.com/play/SC3JS-Viewer.html) is a sandbox for the simulation. It runs the same engine

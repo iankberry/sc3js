@@ -38,7 +38,8 @@ function withState(record, building) {
 const PREVIEW_TYPE = 0x62f42635;
 
 // The record of the three add-on sets a city uses: the building set, the flora set and the
-// landscape, each a number of 32 bits (0 for the game's own).
+// landscape, each a number of 32 bits (0 for the game's own).  The game's is number 1 of the type
+// (in the entry's group field); another of the type is a mod's own and is kept as it is.
 const SETS_TYPE = 0x4525a6e2;
 
 // The sets record for `sets` ({ building, flora, landscape }, hex ids or null), `length` long.
@@ -421,7 +422,9 @@ export const cityWriting = {
                       ? this.previewRecord()
                       : slot.entry.type === PREVIEW_TYPE && this.renamed
                         ? previewRenamed(file.get(slot.entry), this.renamed)
-                        : slot.entry.type === SETS_TYPE && this.setsChanged
+                        : slot.entry.type === SETS_TYPE &&
+                            slot.entry.group === 1 &&
+                            this.setsChanged
                           ? setsRecord(this.sets, slot.entry.length)
                           : file.get(slot.entry);
     }

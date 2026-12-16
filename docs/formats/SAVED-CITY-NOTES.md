@@ -13,11 +13,13 @@ is read off the 59 bundled files and checked on all of them.
 | `617E198D` | the simulator's own record: a version, a label, five numbers, who saved it, the map's three sizes, the city's and the mayor's names, the day of the year (1 on 1 January), the year, a number, the year the city began and three switches. The game sets its clock from the day and the year. In a scenario the first year is the deadline year (Separation Anxiety 1990, Frankfurtfest 2055). `city/city-records.js`; `docs/systems/INVENTION-NOTES.md` has the starter towns' year |
 | `62F42635` | what the Load window shows: population, funds, day and year, names and a small map (`formats/city-preview.js`, `docs/ui/OPENING-SCREENS-NOTES.md`, "The record a city file shows"). Its funds match the funds in the big chunk in all 25 files that have both; its population is the residents valve's month (`docs/systems/POPULATION-NOTES.md`) |
 | `43598384` | four bytes: 3 a city or scenario, 4 a terrain, 5 a starter town |
-| `4525A6E2` | the add-on sets: three u32 slots, building set, flora set, landscape (0 for the game's own) |
+| `4525A6E2`, group 1 | the add-on sets: three u32 slots, building set, flora set, landscape (0 for the game's own) |
 
 **The add-on sets.** The first two slots are folder names under `Sprites/BuildingSets` and `Sprites/FloraSets`,
 whose records override the standard ones. The landscape slot picks one of five land colour tables
-([`PALETTES-NOTES.md`](PALETTES-NOTES.md)).
+([`PALETTES-NOTES.md`](PALETTES-NOTES.md)). sc3kre's mods keep a record of their own of the same type, group
+`5354594C`, for their building styles (its `re/analysis/STYLESETS_FORMAT.md`); the game never asks for it. The port
+reads the sets from group 1 only and writes any other record of the type back as it came (`checkmodsaves`).
 
 ## The big chunk
 

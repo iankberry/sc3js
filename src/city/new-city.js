@@ -387,7 +387,9 @@ function cardFor(card, { N, name, mayor, year, disasters, autoBudget }) {
 // An IXF file of the pattern's entries with some replaced (`replace`: type -> bytes).
 function rebuildIXF(ixf, replace) {
   const entries = ixf.entries;
-  const datas = entries.map((e) => (replace.has(e.type) ? replace.get(e.type) : ixf.get(e)));
+  // (the sets record is the game's number 1 of its type; another of the type is a mod's own)
+  const replaced = (e) => replace.has(e.type) && (e.type !== CITY_SETS_TYPE || e.group === 1);
+  const datas = entries.map((e) => (replaced(e) ? replace.get(e.type) : ixf.get(e)));
   const first = 4 + 20 * entries.length + 20;
   const size = datas.reduce((n, d) => n + d.length, first);
   const out = new Uint8Array(size);
@@ -502,7 +504,7 @@ export function makeCity(template, choice) {
   const year = choice.year;
   const name = String(choice.name || '').slice(0, 0x7f);
   const mayor = String(choice.mayor || '');
-  const setsEntry = t.ixf.entries.find((e) => e.type === CITY_SETS_TYPE);
+  const setsEntry = t.ixf.entries.find((e) => e.type === CITY_SETS_TYPE && e.group === 1);
   const sets = new Uint8Array(setsEntry ? setsEntry.length : 12);
   const setIds = [choice.sets?.building, choice.sets?.flora, choice.sets?.landscape];
   setIds.forEach((id, i) => {

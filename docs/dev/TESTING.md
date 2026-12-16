@@ -1,6 +1,6 @@
 # Running the checks and browser tests
 
-There are 101 Node checks (`checks/check*.mjs`) and 78 browser tests (`tests/*.mjs`, 37 of them named
+There are 102 Node checks (`checks/check*.mjs`) and 79 browser tests (`tests/*.mjs`, 38 of them named
 `game-*`, which open the game page; the rest open the viewer). `run.mjs` runs them side by side, slowest first,
 and, when asked, only the ones a change can reach.
 
