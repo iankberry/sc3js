@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sc3js.com/sitemap.xml
