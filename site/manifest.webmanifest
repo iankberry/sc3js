@@ -1,6 +1,7 @@
 {
   "name": "SC3JS",
   "short_name": "SC3JS",
+  "description": "SimCity 3000 Unlimited in your web browser: an unofficial, open-source re-implementation in JavaScript.",
   "start_url": "/",
   "display": "browser",
   "background_color": "#9ea3f7",

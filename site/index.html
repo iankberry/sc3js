@@ -3,14 +3,80 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SC3JS</title>
+<title>SC3JS: SimCity 3000 Unlimited in your web browser</title>
 <meta name="claude:search" content="Landing page for SC3JS, an open-source re-implementation of SimCity 3000 Unlimited in JavaScript that runs in the browser from the player's own copy of the game. It explains what the project is, what you need, how to play or build it, the simulation sandbox, and links to the source and the notes, with screenshots of cities drawn by the port. Periwinkle and white, in the spirit of the game's late-nineties interface.">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="canonical" href="https://sc3js.com/">
-<meta name="description" content="SC3JS is a complete, playable re-implementation of SimCity 3000 Unlimited in JavaScript. Bring your own copy of the game.">
+<meta name="description" content="Play SimCity 3000 Unlimited in your web browser. SC3JS is a free, open-source re-implementation in JavaScript that runs on the web from your own copy of the game.">
+<meta name="theme-color" content="#9ea3f7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SC3JS">
+<meta property="og:url" content="https://sc3js.com/">
+<meta property="og:title" content="SC3JS: SimCity 3000 Unlimited in your web browser">
+<meta property="og:description" content="A free, open-source re-implementation of SimCity 3000 Unlimited in JavaScript. Play it on the web, in Chrome or Firefox, with your own copy of the game.">
+<meta property="og:image" content="https://sc3js.com/img/og-berlin.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Berlin in SC3JS: a river city of towers, parks and bridges, with the game's toolbar on the right.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SC3JS: SimCity 3000 Unlimited in your web browser">
+<meta name="twitter:description" content="A free, open-source re-implementation of SimCity 3000 Unlimited in JavaScript. Play it on the web with your own copy of the game.">
+<meta name="twitter:image" content="https://sc3js.com/img/og-berlin.jpg">
+<meta name="twitter:image:alt" content="Berlin in SC3JS: a river city of towers, parks and bridges, with the game's toolbar on the right.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://sc3js.com/#website",
+      "url": "https://sc3js.com/",
+      "name": "SC3JS",
+      "description": "SimCity 3000 Unlimited in your web browser: an unofficial, open-source re-implementation in JavaScript.",
+      "inLanguage": "en"
+    },
+    {
+      "@type": ["VideoGame", "WebApplication"],
+      "@id": "https://sc3js.com/#app",
+      "name": "SC3JS",
+      "alternateName": "SC3JS: SimCity 3000 Unlimited in the web browser",
+      "description": "A complete, playable re-implementation of SimCity 3000 Unlimited in JavaScript that runs in a web browser. It reads the artwork, sounds and cities from the player's own copy of the game; no game files are included. An independent fan project, not affiliated with or endorsed by Electronic Arts or Maxis.",
+      "url": "https://sc3js.com/play/SC3JS.html",
+      "mainEntityOfPage": "https://sc3js.com/",
+      "isPartOf": { "@id": "https://sc3js.com/#website" },
+      "image": "https://sc3js.com/img/og-berlin.jpg",
+      "screenshot": [
+        "https://sc3js.com/img/berlin.webp",
+        "https://sc3js.com/img/london-z3.webp",
+        "https://sc3js.com/img/madison-z4.webp",
+        "https://sc3js.com/img/seoul-budget.webp"
+      ],
+      "genre": ["City-building game", "Simulation"],
+      "gamePlatform": "Web browser",
+      "playMode": "SinglePlayer",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Any (Chrome or Firefox)",
+      "browserRequirements": "A current version of Chrome or Firefox",
+      "softwareRequirements": "A copy of SimCity 3000 Unlimited (the game folder or GOG's installer)",
+      "programmingLanguage": "JavaScript",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "license": "https://github.com/iankberry/sc3js/blob/main/LICENSE",
+      "sameAs": "https://github.com/iankberry/sc3js",
+      "isBasedOn": {
+        "@type": "VideoGame",
+        "name": "SimCity 3000 Unlimited",
+        "author": { "@type": "Organization", "name": "Maxis" },
+        "publisher": { "@type": "Organization", "name": "Electronic Arts" }
+      }
+    }
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
@@ -103,6 +169,12 @@ kbd{font:600 14px/1 Figtree,system-ui,sans-serif;border:1px solid var(--line);bo
 .viewer .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,64px);align-items:center;border:2px solid var(--line);border-radius:16px;padding:clamp(24px,4vw,48px)}
 .viewer .text{display:grid;gap:16px}
 
+.faq .wrap{display:grid;gap:28px}
+.faq dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px 48px}
+.faq dl>div{display:grid;gap:8px;align-content:start;padding-top:18px;border-top:1px solid var(--line)}
+.faq dt{font-weight:800;font-size:20px;line-height:1.25}
+.faq dd{margin:0}
+
 .state .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:clamp(28px,4vw,64px)}
 .state .col{display:grid;gap:16px;align-content:start}
 .state ul{margin:0;padding-left:1.1em;display:grid;gap:8px}
@@ -121,6 +193,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 24px;font-weight:600}
   <a class="mark" href="#top">SC3JS</a>
   <a href="#start">Getting started</a>
   <a href="#screens">Screenshots</a>
+  <a href="#faq">FAQ</a>
   <a href="#docs">Docs</a>
   <a class="gh" href="https://github.com/iankberry/sc3js" aria-label="SC3JS on GitHub" title="SC3JS on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
 </nav>
@@ -128,20 +201,20 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 24px;font-weight:600}
 <header class="hero band" id="top">
   <div class="wrap">
     <div class="text">
-      <h1>A complete, playable re-implementation of SimCity 3000 Unlimited in JavaScript</h1>
-      <p class="lede">It runs in your browser and reads the artwork, sounds and cities from your own copy of the game, on your computer. Nothing is uploaded.</p>
+      <h1>A complete, playable re-implementation of SimCity 3000 Unlimited in JavaScript, for your web browser</h1>
+      <p class="lede">Play SimCity 3000 on the web, in Chrome or Firefox, with nothing to install. It reads the artwork, sounds and cities from your own copy of the game, on your computer. Nothing is uploaded.</p>
       <div class="btns">
         <a class="btn main" href="play/SC3JS.html">Play in your browser</a>
         <a class="btn" href="https://github.com/iankberry/sc3js">Source on GitHub</a>
       </div>
-      <p class="small">This is an independent fan project. Not affiliated with or endorsed by Electronic Arts or Maxis.</p>
+      <p class="small">This is an unofficial, independent fan project. Not affiliated with or endorsed by Electronic Arts or Maxis.</p>
     </div>
     <figure class="browser">
       <div class="bar" aria-hidden="true">
         <span class="dots"><i></i><i></i><i></i></span>
         <span class="url">sc3js.com/play/SC3JS.html</span>
       </div>
-      <img src="img/berlin.webp" width="2000" height="1250" alt="Berlin in SC3JS, in a browser window: a river city of towers, parks and bridges seen from above, with the game's toolbar on the right and the information bar along the bottom.">
+      <img src="img/berlin.webp" width="2000" height="1250" alt="SimCity 3000's Berlin in SC3JS, in a web browser window: a river city of towers, parks and bridges seen from above, with the game's toolbar on the right and the information bar along the bottom.">
     </figure>
   </div>
 </header>
@@ -181,7 +254,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 24px;font-weight:600}
   <div class="wrap">
     <div class="side">
       <h2>Getting started</h2>
-      <p class="intro">The simplest steps required to get the game right now in your web browser. See the <a href="https://github.com/iankberry/sc3js#readme">README</a> for more details such as running it locally, the checks and tests, and how the code is laid out.</p>
+      <p class="intro">The simplest steps required to play SimCity 3000 Unlimited right now in your web browser. See the <a href="https://github.com/iankberry/sc3js#readme">README</a> for more details such as running it locally, the checks and tests, and how the code is laid out.</p>
       <p><a href="https://github.com/iankberry/sc3js#readme">Read the README</a></p>
     </div>
     <div>
@@ -217,7 +290,7 @@ python3 build.py</code></pre>
 <section class="gallery band" id="screens">
   <div class="wrap">
     <h2>Screenshots</h2>
-    <p class="small">These screenshots show SC3JS running with a retail copy of the game.</p>
+    <p class="small">These screenshots show SC3JS running in a web browser with a retail copy of SimCity 3000 Unlimited.</p>
     <div class="grid">
       <figure>
         <img src="img/main-menu.webp" width="1440" height="900" loading="lazy" alt="The main menu in SC3JS: buttons drawn as maps floating over a city, for Start New City, Load City, Starter Town, Play Scenario, Real City Terrain, Preferences and Exit.">
@@ -264,6 +337,38 @@ python3 build.py</code></pre>
     <div class="btns">
       <a class="btn" href="play/SC3JS-Viewer.html">Open the viewer</a>
     </div>
+  </div>
+</section>
+
+<section class="faq band" id="faq">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <dl>
+      <div>
+        <dt>Can I play SimCity 3000 in a web browser?</dt>
+        <dd>Yes. SC3JS plays SimCity 3000 Unlimited in a web browser, in current Chrome or Firefox, on Windows, macOS or Linux. Open the <a href="play/SC3JS.html">game page</a> and point it at your copy of the game. There is nothing to download or install.</dd>
+      </div>
+      <div>
+        <dt>Is this an official web version of SimCity 3000?</dt>
+        <dd>No. SC3JS is an unofficial, independent fan project. It is not made, affiliated with or endorsed by Electronic Arts or Maxis.</dd>
+      </div>
+      <div>
+        <dt>Do I need the original game?</dt>
+        <dd>Yes. No game files are included. The page reads the game from a SimCity 3000 Unlimited folder or from GOG's installer, on your computer, and keeps it in your browser.</dd>
+      </div>
+      <div>
+        <dt>Does it work on a Mac?</dt>
+        <dd>Yes. On a Mac or Linux, choose GOG's Windows installer and the page reads the game straight out of it, without running it and without Windows.</dd>
+      </div>
+      <div>
+        <dt>Is it free?</dt>
+        <dd>SC3JS's own code is free and open source under the MIT licence. You still need to own the game.</dd>
+      </div>
+      <div>
+        <dt>Can I load my old cities?</dt>
+        <dd>Yes. It opens the game's own <code>.sc3</code> city files and scenarios, saves cities in the browser and exports them back to <code>.sc3</code>.</dd>
+      </div>
+    </dl>
   </div>
 </section>
 
