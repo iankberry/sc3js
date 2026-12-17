@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://sc3js.com/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <image:image><image:loc>https://sc3js.com/img/berlin.webp</image:loc></image:image>
+    <image:image><image:loc>https://sc3js.com/img/main-menu.webp</image:loc></image:image>
+    <image:image><image:loc>https://sc3js.com/img/raxville-zoomed-out.webp</image:loc></image:image>
+    <image:image><image:loc>https://sc3js.com/img/london-z3.webp</image:loc></image:image>
+    <image:image><image:loc>https://sc3js.com/img/madison-z4.webp</image:loc></image:image>
+    <image:image><image:loc>https://sc3js.com/img/disaster-fire.webp</image:loc></image:image>
+    <image:image><image:loc>https://sc3js.com/img/seoul-budget.webp</image:loc></image:image>
+    <image:image><image:loc>https://sc3js.com/img/settings-window.webp</image:loc></image:image>
+    <image:image><image:loc>https://sc3js.com/img/viewer-inspect.webp</image:loc></image:image>
   </url>
 </urlset>
