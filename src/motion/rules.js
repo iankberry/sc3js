@@ -465,6 +465,27 @@ export const BOAT_SLOW = 0.5;
 export const BOAT_TURN = 4;
 export const BOAT_HEADINGS = 32;
 
+// What stands in the water for a ship or a boat to go round (the port's own, beyond the game).  In
+// the game a boat and a ship take every tile of water as open but the blocked ones, the pier bases
+// and the marinas (STRTSIM.DLL 0x10005291 asks the DirtBag's IsCellBlocked, SIMDIRT.DLL
+// 0x1000e4c0; the ship's way is the sea map's, which looks at nothing built), so they pass straight
+// through bridge towers, pylons and piers.  With `steerRound` on (motion.js) they keep off every
+// tile with a building on it (the piers, the pier bases, a marina) and every tile of a network
+// whose piece stands in the water, and pass under the rest of a bridge or a power line as in the
+// game.  STANDING_PIECES are those pieces: the ones whose picture reaches the water inside their
+// own tile in some view (checks/checkports.mjs measures them all again from the game's pictures):
+// the plain bridge's piers (0x57, 0x2c01), the Brooklyn towers (0x53, 0x2c0b), the Golden Gate
+// towers (0x2c24, 0x3eb1), the feet of the Harbour arch (0x4689, 0x468a, 0x4693, 0x4694), the
+// railroad bridge's piers (0x5a, 0x5b), the highway bridge's pillars (0x3eaa, 0x3eab, 0x3eae,
+// 0x3eaf, 0x3eb6, 0x3eb7) and the pylons of a power line over water (0x3ebd, 0x3ebe); and, on
+// land where no boat goes, the Golden Gate's ramps (0x3ec3, 0x3ec6) and the highway interchange's
+// pieces that share the highway bridge's family (0x3b07 to 0x3b0a).
+export const STANDING_PIECES = new Set([
+  0x57, 0x2c01, 0x53, 0x2c0b, 0x2c24, 0x3eb1, 0x4689, 0x468a, 0x4693, 0x4694, 0x5a, 0x5b, 0x3eaa,
+  0x3eab, 0x3eae, 0x3eaf, 0x3eb6, 0x3eb7, 0x3ebd, 0x3ebe, 0x3ec3, 0x3ec6, 0x3b07, 0x3b08, 0x3b09,
+  0x3b0a,
+]);
+
 // The wakes the game draws behind ships and boats (vehicles 97, large, and 98, small: five drawings
 // of a vehicle's 144 each), by the length of the vehicle (VATTRIB, 256 to a tile; STRTSIM.DLL
 // 0x1000f2fe for ships, 0x1000539f for boats): none under WAKE_NONE, the small one under

@@ -143,6 +143,9 @@ export class Motion {
     this.boatDue = 0;
     this.boatSpots = [];
     this.marinas = [];
+    // whether ships and boats go round what stands in the water (towers, pillars, pylons and piers:
+    // rules.js STANDING_PIECES) where the game sails them through it
+    this.steerRound = opts.steerRound !== undefined ? opts.steerRound : true;
     // how many vehicles were taken off for standing held up too long (cars.js)
     this.stuck = 0;
     // the garbage trucks and the fire engines (trucks.js): where they work from, and how many of

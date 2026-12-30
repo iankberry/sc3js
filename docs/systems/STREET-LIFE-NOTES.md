@@ -146,11 +146,15 @@ then vt+0x50, which is `SIMECO.DLL` 0x10008d90).
 
 - **Setting out** (0x10005161). The boat starts at the middle of the point's tile and draws a
   heading from 0 to 31 (steps of 2π/32). It turns on through all 32 headings until the water one
-  tile and two tiles ahead is open (0x10005291). Open means in the map, water, and nothing standing
-  there (vt+0x160). With no open heading, it does not go.
+  tile and two tiles ahead is open (0x10005291). Open means in the map, water (the DirtBag's tile
+  type 4, vt+0x58, `SIMDIRT.DLL` 0x10006830) and not a blocked cell (the DirtBag's IsCellBlocked,
+  vt+0x160, 0x1000e4c0; the object is the city's vt+0x13c, kept at 0x10032bbc). The blocked cells
+  are the pier bases and the marinas ([PORTS-NOTES.md](PORTS-NOTES.md)), so nothing else built
+  closes the water: the game's boats sail under bridges and power lines and straight through
+  bridge towers, pylons and piers. With no open heading, it does not go.
 - **A stretch** (action 0x11 at 0x10004db0). A stretch is 256 to 0x2000 units long, which is 1 to
   32 tiles. Its pace is drawn between half the boat's own speed (the 0.5 at 0x1002a8f8) and all of
-  it. The boat looks ahead each time it comes on to a new tile.
+  it. The boat goes a tile at a time (0x100 units), looking ahead at the next point before each.
 - **Turning** (0x100051ca). At the end of a stretch, or where the water ahead is not open, the boat
   turns by up to 4 headings either way. It draws a starting turn from −4 to 4, tries each turn from
   there up to +4, and then tries from −4 up to the drawn one. With no open heading it is taken off,
@@ -160,7 +164,13 @@ A wake comes behind a boat whose attribute +0x2c is 180 or more: vehicle 98 unde
 
 **In the port.** The boats are in `motion/boats.js`. `boatSurvey` reads the open water and the
 marinas again with every survey, which takes the place of the queue. `followBoats` sends boats
-out and sails them. `craft.js` draws them with the planes and ships, with the wake by the game's rule (`rules.js`
+out and sails them. **Going round what stands in the water** is the port's own (`steerRound` in
+`motion/motion.js`, on): a tile with a building on it, or with a piece that stands in the water
+(`STANDING_PIECES` in `motion/rules.js`: the bridges' piers, towers and arch feet, the highway
+bridge's pillars, the pylons of a power line over water), is closed to a boat too, and the boat
+asks every tile its way crosses up to two tiles ahead, not the two points alone, so that it cuts
+no corner of a pier or a pillar. It passes under the rest of a bridge or a power line as the
+game's do. With `steerRound` off the boats sail as the game's. `craft.js` draws them with the planes and ships, with the wake by the game's rule (`rules.js`
 `wakeOf`). A whirlpool catches them and sucks them under (`motion/whirled.js`, `TORNADO-WHIRLPOOL-NOTES.md`).
 
 ## People
@@ -258,8 +268,7 @@ record's choice by the game's rule, with the country's section (`makerChoices`).
   people start part of the way through their scripts; that is the port's choice, so that the
   streets do not all start at once.
 - **Track and water.** The game's "has track" flag (0x20000) is taken to be a tile with the
-  railway's lanes. Its "water, nothing standing" is taken to be all four corners under water with
-  no piece and no building.
+  railway's lanes. Its water (tile type 4) is taken to be all four corners under water.
 - **The way out.** A train comes out on the way that starts at the facing edge of the tile beside
   the producer. Its units come on one behind the other, as room is made, where the game puts them
   out together.

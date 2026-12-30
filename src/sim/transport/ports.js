@@ -141,8 +141,11 @@ export const portParts = (assets) => {
     pier: PIER_DRAWINGS.pier.filter((id) => piers.includes(id)),
     docksA: docks.filter((id) => !(part(id).flags & 0x100)),
     docksB: docks.filter((id) => part(id).flags & 0x100),
-    // what lies flat: all of the runway's family and the pier's
-    flat: new Set([...runways, ...piers]),
+    // what lies flat and hides no plane or ship: all of the runway's family (a pier stands up out
+    // of the water and hides a ship or a boat behind it, as a building does)
+    flat: new Set(runways),
+    // all of the pier's family: sea walls, pier bases and piers
+    piers: new Set(piers),
     // the part each piece plays, by id
     type: new Map(),
   };
@@ -375,9 +378,15 @@ export const porting = {
   // rounds, the figure spreads one step at a time from every tile already reached: across (x) into
   // water, d; down (y) into water, d + 1; across into deep water, d + 2; down into deep water,
   // d + 3; d starts at 2 and goes up by 4 a round, until the first two steps reach nothing new.
-  // So deep water is crossed at twice the pace, and a ship's way keeps to it.
-  seaDistance() {
-    if (this.seaDist && this.seaDistStamp === this.seen && this.seaGrid) {
+  // So deep water is crossed at twice the pace, and a ship's way keeps to it.  `closed`, a byte a
+  // tile, closes more water: the tiles a ship in the city view goes round (motion/craft.js
+  // shipWay), which the game's measure does not; the measure the rules use is kept apart.
+  seaDistance(closed = null) {
+    if (closed) {
+      if (this.craftDist && this.craftDistStamp === this.seen && this.craftClosed === closed) {
+        return this.craftDist;
+      }
+    } else if (this.seaDist && this.seaDistStamp === this.seen && this.seaGrid) {
       return this.seaDist;
     }
     const { city, editor, N, parts } = this;
@@ -391,6 +400,7 @@ export const porting = {
         const b = bi ? city.buildings[bi - 1] : null;
         if (
           city.blockedAt(x, y) ||
+          (closed && closed[k]) ||
           (b && (b.fam === ON_WATER || (b.fam === SEAPORT && parts.type.get(b.id) === BASE)))
         ) {
           continue;
@@ -461,8 +471,14 @@ export const porting = {
       spread(2, deep, true, d + 2);
       spread(3, deep, false, d + 3);
     }
-    this.seaDist = dist;
-    this.seaDistStamp = this.seen;
+    if (closed) {
+      this.craftDist = dist;
+      this.craftDistStamp = this.seen;
+      this.craftClosed = closed;
+    } else {
+      this.seaDist = dist;
+      this.seaDistStamp = this.seen;
+    }
     return dist;
   },
 
@@ -470,13 +486,13 @@ export const porting = {
   // 0x10001730): from each tile to the one of its four neighbours with the least figure, asked in
   // the order x + 1, x - 1, y + 1, y - 1 and taken only when less than the best so far, until the
   // figure is 1; the first `most` tiles of it, as tile numbers (y * N + x), or null where the tile
-  // has no way.
-  seaWay(x, y, most) {
+  // has no way.  `closed` as for seaDistance.
+  seaWay(x, y, most, closed = null) {
     const { N } = this;
     if (x < 0 || y < 0 || x >= N || y >= N) {
       return null;
     }
-    const dist = this.seaDistance();
+    const dist = this.seaDistance(closed);
     let best = dist[y * N + x];
     if (best === SEA_FAR) {
       return null;

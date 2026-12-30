@@ -1694,7 +1694,9 @@ let tunnels;
   const city = open(f);
   const editor = new Editor(city, assets);
   const sim = new Sim(city, editor, { invented: true, seed: 3 });
-  const mo = new Motion(city, assets, editor, sim, { seed: 5 });
+  // (the boats on Mount Herrang's lakes draw from the same dice as the cars: a change to how they
+  // sail moves the minute a car first comes out of a mouth; see the wait below)
+  const mo = new Motion(city, assets, editor, sim, { seed: 6 });
   const N = city.N;
   const mouths = [...mo.mouths.keys()].filter((k) => mo.carNet[k]);
   must(mouths.length >= 4, 'Mount Herrang should have road tunnels: ' + mouths.length);

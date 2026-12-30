@@ -16,6 +16,7 @@ import {
   BOAT_SLOW,
   BOAT_TURN,
   SPEED_UNIT,
+  STANDING_PIECES,
   wakeOf,
 } from './rules.js';
 
@@ -27,10 +28,13 @@ const BOAT_FADE = 1;
 
 // Methods of Motion (see ./motion.js).
 export const boatMoving = {
-  // Whether a boat may be on tile (x, y): in the map, all four of its corners under water, and no
-  // piece or building on it (the game asks its land layer for water, type 4, and that nothing
-  // stands there: city vt+0x58 and vt+0x160; how the land layer decides a tile is water is this
-  // project's reading).
+  // Whether a boat may be on tile (x, y): in the map, all four of its corners under water, and not
+  // one of the city's blocked cells, the pier bases and the marinas (the game asks its land layer
+  // for water, type 4, and IsCellBlocked: the DirtBag's vt+0x58 and vt+0x160, SIMDIRT.DLL
+  // 0x10006830 and 0x1000e4c0; how the land layer decides a tile is water is this project's
+  // reading).  The game stops there, so its boats sail through bridge towers, pylons and piers;
+  // with `steerRound` (motion.js) a tile with a building on it, or a piece that stands in the water
+  // (rules.js STANDING_PIECES), is closed too, and a boat passes under the rest of a bridge.
   boatWater(x, y) {
     const N = this.N;
     if (x < 0 || y < 0 || x >= N || y >= N) {
@@ -47,8 +51,21 @@ export const boatMoving = {
         return false;
       }
     }
+    if (city.blockedAt(x, y)) {
+      return false;
+    }
+    return !this.steerRound || this.craftClear(x, y);
+  },
+
+  // Whether nothing stands in the water on tile (x, y) for a ship or a boat to go round: no
+  // building and no piece of STANDING_PIECES.
+  craftClear(x, y) {
     const editor = this.editor;
-    return !editor.pieceIndex[y * N + x] && !editor.buildingAt(x, y);
+    if (editor.buildingAt(x, y)) {
+      return false;
+    }
+    const piece = editor.pieceAt(x, y);
+    return !piece || !STANDING_PIECES.has(piece.id);
   },
 
   // Finds where boats may set out: the points of the lattice that are open water (0x10005862), and
@@ -83,15 +100,61 @@ export const boatMoving = {
   },
 
   // Whether a boat at (x, y) heading `h` (of BOAT_HEADINGS) has open water one and two tiles ahead
-  // (0x10005291).
+  // (0x10005291: the game asks of the two points alone).  With `steerRound` every tile the way
+  // there crosses must be open, so that a boat going across the grid cuts no corner of a pier or a
+  // pillar.
   boatAhead(x, y, h) {
     const a = (h * 2 * Math.PI) / BOAT_HEADINGS;
     const dx = Math.cos(a);
     const dy = Math.sin(a);
+    if (this.steerRound) {
+      return this.boatClearLine(x, y, x + 2 * dx, y + 2 * dy);
+    }
     return (
       this.boatWater(Math.floor(x + dx), Math.floor(y + dy)) &&
       this.boatWater(Math.floor(x + 2 * dx), Math.floor(y + 2 * dy))
     );
+  },
+
+  // Whether every tile the straight line from (x0, y0) to (x1, y1) passes through, after the one it
+  // starts on, is open water for a boat.
+  boatClearLine(x0, y0, x1, y1) {
+    let tx = Math.floor(x0);
+    let ty = Math.floor(y0);
+    const ex = Math.floor(x1);
+    const ey = Math.floor(y1);
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const sx = dx > 0 ? 1 : -1;
+    const sy = dy > 0 ? 1 : -1;
+    // how far along the line (0 to 1) the next edge across x and across y are, and the step
+    // between edges
+    const stepX = dx ? Math.abs(1 / dx) : Infinity;
+    const stepY = dy ? Math.abs(1 / dy) : Infinity;
+    let nextX = dx ? (dx > 0 ? tx + 1 - x0 : x0 - tx) * stepX : Infinity;
+    let nextY = dy ? (dy > 0 ? ty + 1 - y0 : y0 - ty) * stepY : Infinity;
+    for (let i = 0; i < 8 && (tx !== ex || ty !== ey); i++) {
+      if (nextX < nextY) {
+        tx += sx;
+        nextX += stepX;
+      } else if (nextY < nextX) {
+        ty += sy;
+        nextY += stepY;
+      } else {
+        // through a corner: both tiles beside it must be open too
+        if (!this.boatWater(tx + sx, ty) || !this.boatWater(tx, ty + sy)) {
+          return false;
+        }
+        tx += sx;
+        ty += sy;
+        nextX += stepX;
+        nextY += stepY;
+      }
+      if (!this.boatWater(tx, ty)) {
+        return false;
+      }
+    }
+    return true;
   },
 
   // A new stretch for a boat: its length in tiles and its pace, in tiles a second.
