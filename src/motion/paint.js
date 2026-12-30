@@ -236,11 +236,19 @@ export const moverPlacing = {
         const [sx, sy, u, v] = scene.point(c.x, c.y, c.ground);
         const count = out.length;
         push(sprite, sx, sy, u, v, above * scene.heightStep, solid, null, above > 0);
-        // the runways, strips, piers and sea walls lie flat: they hide no plane or ship; a ship,
-        // a boat or a wake is on the water, under the bridges, which hide it (Scene.item's span)
+        // the runways and strips lie flat: they hide no plane or ship; a ship, a boat or a wake is
+        // on the water, under the bridges, which hide it (Scene.item's span).  What is on the water
+        // is judged pixel by pixel along its length (`axis`, see paintMovers), so that a long ship
+        // half under a bridge or half behind a pier goes under it only so far
         if (out.length > count) {
-          out[count].over = this.flatPieces;
-          out[count].afloat = !!c.afloat;
+          const m = out[count];
+          m.over = this.flatPieces;
+          m.afloat = !!c.afloat;
+          const n = Math.hypot(c.dx, c.dy);
+          if (c.afloat && n > 0) {
+            const [ax, ay, au, av] = scene.point(c.x + c.dx / n, c.y + c.dy / n, c.ground);
+            m.axis = { ex: ax - sx, ey: ay - sy, du: au - u, dv: av - v };
+          }
         }
       }
     }
@@ -976,6 +984,10 @@ export function paintMovers(px, w, h, x0, y0, own, ownWidth, ownHeight, ox, oy, 
     }
     let last = 0;
     let hide = false;
+    // one judged along its length: by the picture's columns where it runs more across the picture
+    // than up and down it, else by its rows
+    const axis = mover.axis;
+    const across = axis && Math.abs(axis.ex) >= Math.abs(axis.ey);
     drawn++;
     for (let r = r0; r < r1; r++) {
       const yy = mover.y + r - oy;
@@ -993,18 +1005,30 @@ export function paintMovers(px, w, h, x0, y0, own, ownWidth, ownHeight, ox, oy, 
           const qx = mover.x + c - ox;
           if (qx >= 0 && qx < ownWidth) {
             const owner = own[ownAt];
-            if (owner !== last) {
+            if (owner !== last || (axis && owner > 0)) {
               last = owner;
               if (owner > 0) {
                 const item = visible[owner - 1].item;
+                // where on the ground under it this pixel is: the mover's own place, or for one
+                // judged along its length the place along it the pixel's column (or row, for one
+                // that runs up and down the picture) falls on
+                let mu = mover.u;
+                let mv = mover.v;
+                if (axis) {
+                  const t = across
+                    ? (qx + ox - mover.gx) / axis.ex
+                    : (yy + oy - mover.gy) / axis.ey;
+                  mu += t * axis.du;
+                  mv += t * axis.dv;
+                }
                 hide =
                   !(item.span && !mover.afloat) &&
                   !(mover.skip && item.ref === mover.skip) &&
                   !(item.raised && mover.high) &&
                   !(mover.over && item.ref && mover.over.has(item.ref.id)) &&
                   !(mover.near && mover.near.has(item.ref)) &&
-                  mover.u < item.fu &&
-                  mover.v < item.fv;
+                  mu < item.fu &&
+                  mv < item.fv;
               } else {
                 hide = owner < 0 && -owner - 1 > row + 2;
               }

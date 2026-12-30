@@ -86,8 +86,18 @@ export const craftMoving = {
     }
     this.craftStamp = stamp;
     const parts = (this.portPieces = this.portPieces || portParts(this.assets));
-    // what lies flat on the ground of a port: the runways and the piers
+    // what lies flat on the ground of a port: the runways
     this.flatPieces = parts.flat;
+    // the water a ship goes round (boats.js craftClear), where it steers round what stands there
+    this.craftClosed = null;
+    if (this.steerRound) {
+      const closed = (this.craftClosed = new Uint8Array(N * N));
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          closed[y * N + x] = this.craftClear(x, y) ? 0 : 1;
+        }
+      }
+    }
     if (!parts.ok) {
       this.runways = [];
       this.harbours = [];
@@ -375,14 +385,23 @@ export const craftMoving = {
 
   // ----- ships -----
   // A seaport's way to the sea (0x1000fece): its berth's way to the map's edge by the sea map,
-  // its first SHIP_WAY tiles, or null where there is none or it is under SHIP_PATH tiles.
+  // its first SHIP_WAY tiles, or null where there is none or it is under SHIP_PATH tiles.  Where
+  // ships steer round what stands in the water (motion.js steerRound), the way is found again
+  // with those tiles closed, and the game's taken only where that finds none: whether a seaport
+  // has ships at all is still the game's way's to say.
   shipWay(g) {
     if (g.way !== undefined) {
       return g.way;
     }
     const sim = this.sim;
-    const way = g.berth && sim && sim.seaWay ? sim.seaWay(g.berth[0], g.berth[1], SHIP_WAY) : null;
-    g.way = way && way.length >= SHIP_PATH ? way : null;
+    const fits = (way) => (way && way.length >= SHIP_PATH ? way : null);
+    const way =
+      g.berth && sim && sim.seaWay ? fits(sim.seaWay(g.berth[0], g.berth[1], SHIP_WAY)) : null;
+    const round =
+      way && this.craftClosed
+        ? fits(sim.seaWay(g.berth[0], g.berth[1], SHIP_WAY, this.craftClosed))
+        : null;
+    g.way = round || way;
     return g.way;
   },
 

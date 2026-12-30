@@ -183,12 +183,27 @@ After the first, a plane leaves as often as one comes in. The ship's pace, betwe
 boat's); the window of four tiles taken as the middle of a tile eased towards the next three (the game's sub-steps,
 0x1000f017, were not read). The order the piers are listed in is the city's list of buildings. The byte the game also
 compares before it counts a pier near another seaport (0x1000fba1, the occupant's slot 0xa0 then 0x1c) was not
-followed. The wake's five drawings change every fifth of a second. Runways, strips, piers and sea walls lie flat and
-hide no plane or ship. A ship, a boat or a wake passes under the bridges (road, railroad and highway) and the power
-lines over the water: where a bridge's picture covers it and both its front edges are nearer than the ship's middle,
-the bridge hides it, so it is out of sight under the deck and behind it; what rides on a bridge is hidden by none
-(`render/scene.js` `SPAN_FAMILY`, `motion/paint.js`). Which of a long ship's pixels go under is judged by its middle
-point, as for every moving thing; the order the game draws its craft in with the bridges was not read.
+followed. The wake's five drawings change every fifth of a second. Runways and strips lie flat and hide no
+plane or ship; a pier, a pier base and a sea wall stand up out of the water and hide a ship or a boat behind them, as a
+building does. A ship, a boat or a wake passes under the bridges (road, railroad and highway) and the power lines over
+the water: where a bridge's picture covers it and both its front edges are nearer than where it is, the bridge hides
+it, so it is out of sight under the deck and behind it; what rides on a bridge is hidden by none (`render/scene.js`
+`SPAN_FAMILY`, `motion/paint.js`). A vehicle's place is its bow: the game's drawings of ships and boats trail back
+from that point, a tanker's about two and a half tiles. So what is on the water is judged pixel by pixel along its
+length (`axis` in `motion/paint.js`, by the picture's columns, or its rows for one that runs up and down the picture),
+and a ship half under a bridge or half behind a pier goes under it only so far. The order the game draws its craft in
+with the bridges was not read.
+
+**Going round what stands in the water** (the port's own; `steerRound` in `motion/motion.js`, on). The game's way
+over the sea looks at nothing built but the blocked cells, and its boats ask the same blocked cells
+([STREET-LIFE-NOTES.md](STREET-LIFE-NOTES.md)), so in the game ships and boats sail through bridge towers, pylons and
+piers. Here a ship's way is looked for again over the same water with more tiles closed: every tile with a building on
+it (the piers among them) and every tile with a piece that stands in the water (`STANDING_PIECES` in `motion/rules.js`:
+the pieces whose picture reaches the water inside their own tile in some turn, measured from the game's pictures by
+`checks/checkports.mjs`). The game's way is still what says whether a seaport has ships at all; where the way round
+finds nothing, the game's is taken. In the saved cities 13 of the seaports' ways go round (8 in Liverpool, round the
+ends of piers; 4 in Frankfurt, beside a railroad bridge's piers rather than along them; 1 in Sacramento), and none has
+to fall back on the game's. The sea map the pier rule asks is unchanged.
 
 ## Helicopters
 

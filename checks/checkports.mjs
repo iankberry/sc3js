@@ -27,7 +27,7 @@
 //  6. Planes and ships.  A runway has its first plane coming in within 10 seconds, never more
 //     than 3, and they land, park and take off; a seaport sends one ship at a time by a way of at
 //     least 10 tiles, and it comes in to lie off its berth.  Both are in the list for drawing from zoom
-//     3/5 in, and no runway or pier hides them; the sound engine is handed both with their sounds
+//     3/5 in, no runway hides them and a pier may; the sound engine is handed both with their sounds
 //     (an aircraft's loop, the ship's), a plane in the air above its ground.
 //  7. Helicopters and the battleship.  The number of helicopters by population follows the game's
 //     rule; none fly before 1936; over ten minutes they come in at the edges, never more than
@@ -46,6 +46,11 @@
 //     open water (road, railroad, highway, and the power line over water) is hidden where the
 //     bridge's picture covers it, and so is one behind it; one in front shows over it; something
 //     that rides on the bridge (not on the water) shows over it too.
+// 10. Round what stands in the water.  The pieces that stand in the water are those whose picture
+//     reaches the water inside their tile in some turn.  Berlin's boats are never on a tile that is
+//     not open to them, a pier among them, and some pass under a bridge; the game's own boats may
+//     sail over a pier.  Liverpool's ships' ways cross no pier or pillar, where some of the game's
+//     ways do.  A pier hides a boat behind it and not one in front of it.
 // usage: node checks/checkports.mjs [game folder]  (default: game/ at the top of the
 // repository)
 import fs from 'node:fs';
@@ -61,6 +66,7 @@ import {
   PLANES_MOST,
   SHIP_PATH,
   SHIP_MAKERS,
+  STANDING_PIECES,
   WAKES,
 } from '../src/motion/rules.js';
 import { paintMovers } from '../src/motion/paint.js';
@@ -383,7 +389,7 @@ const report = {};
 // ----- 4. decline -----
 {
   const { city, editor, sim } = start('Top of the World');
-  city.buildings = city.buildings.filter((b) => !sim.parts.flat.has(b.id) || b.fam !== SEAPORT);
+  city.buildings = city.buildings.filter((b) => !sim.parts.piers.has(b.id) || b.fam !== SEAPORT);
   editor.reindex();
   editor.changes++;
   for (let d = 0; d < 31; d++) {
@@ -504,8 +510,8 @@ const report = {};
       list.length + ' planes and ships drawn at zoom ' + zoom,
     );
     must(
-      list.every((m) => m.over.has(sim.parts.strip) && m.over.has(sim.parts.pier[0])),
-      'a runway or pier would hide a plane or ship',
+      list.every((m) => m.over.has(sim.parts.strip) && !m.over.has(sim.parts.pier[0])),
+      'a runway would hide a plane or ship, or a pier would not',
     );
   }
   report.craft = { landed, left, berthed, most };
@@ -663,11 +669,15 @@ const report = {};
     const way = motion.shipWay(g);
     must(way && way.length >= 10 && way.length <= 256, 'no way from a berth');
     must(way[0] === g.berth[1] * N + g.berth[0], 'the way does not start at the berth');
+    // the way round what stands in the water where there is one (section 10), else the game's
+    const closed = motion.craftClosed;
+    const round = closed && sim.seaWay(g.berth[0], g.berth[1], 256, closed);
+    const figures = round && round.length >= 10 ? sim.seaDistance(closed) : dist;
     for (let i = 1; i < way.length; i++) {
-      must(dist[way[i]] < dist[way[i - 1]], 'a way that does not go down');
+      must(figures[way[i]] < figures[way[i - 1]], 'a way that does not go down');
     }
     must(
-      dist[way[way.length - 1]] === 1 || way.length === 256,
+      figures[way[way.length - 1]] === 1 || way.length === 256,
       'a way that ends short of the edge',
     );
   }
@@ -816,10 +826,12 @@ const report = {};
       }
       return { over, shown };
     };
+    // a ship's place is its bow: its picture trails back from there about two and a half tiles
     return {
       under: paint(0, true),
       behind: paint(-2, true),
-      front: paint(2, true),
+      half: paint(1.5, true),
+      front: paint(3.5, true),
       riding: paint(0, false),
     };
   };
@@ -875,7 +887,7 @@ const report = {};
   must(found.size >= 4, 'too few kinds of bridge over open water in the saved cities');
   const counts = {};
   for (const [family, { file, piece, seen }] of found) {
-    const { under, behind, front, riding } = seen;
+    const { under, behind, half, front, riding } = seen;
     const where = ' (' + family + ', ' + path.basename(file) + ' ' + [piece.x, piece.y] + ')';
     must(under.shown === 0, 'a ship shows over the bridge it is under' + where);
     must(behind.shown === 0, 'a ship shows over the bridge in front of it' + where);
@@ -885,9 +897,174 @@ const report = {};
     );
     // (a soft edge blended over a pixel of the same colour leaves it as it was)
     must(riding.shown > riding.over * 0.99, 'a bridge hides what rides on it' + where);
-    counts[family] = [path.basename(file), under.over, behind.over, front.over, riding.shown];
+    counts[family] = [
+      path.basename(file),
+      under.over,
+      behind.over,
+      half.over + '/' + half.shown,
+      front.over,
+      riding.shown,
+    ];
   }
   report.spans = counts;
   console.log('9. under a bridge:', JSON.stringify(counts));
+}
+// ----- 10. round what stands in the water -----
+{
+  const NET = 0xa317745f;
+  const FAMILIES = new Set([16002, 16003, 16004, 16007, 17003, 17204, 17106]);
+  const { city, editor, sim } = start('Berlin');
+  // (a) the pieces that stand in the water are the ones whose picture reaches the water inside
+  // their own tile, in any of their four turns
+  const scene = new Scene(city, assets, 4, 0, {});
+  scene.build();
+  const ref = city.nets[0].find((n) => n.id === 0x58);
+  const { tileWidth: tw, tileHeight: th } = scene;
+  const standing = new Set();
+  let looked = 0;
+  for (let id = 0; id < 0x10000; id++) {
+    const occupant = assets.occupant(NET, id);
+    if (!occupant || !occupant.get(0x65) || !FAMILIES.has(occupant.get(0x65)[0])) {
+      continue;
+    }
+    looked++;
+    for (let turn = 0; turn < 4 && !standing.has(id); turn++) {
+      const item = scene.item(NET, id, ref.x, ref.y, 1, 1, turn, 0, ref.z);
+      const sprite = item && assets.sprite(item.picture);
+      if (!sprite) {
+        continue;
+      }
+      const r = scene.rect(item, sprite);
+      let inside = 0;
+      for (let y = 0; y < sprite.h; y++) {
+        for (let x = 0; x < sprite.w; x++) {
+          const X = r.x + x - item.cx;
+          const Y = r.y + y - item.cy;
+          if (
+            sprite.px[y * sprite.w + x] >>> 24 &&
+            Math.abs(X) / (tw / 2) + Math.abs(Y) / (th / 2) <= 1
+          ) {
+            inside++;
+          }
+        }
+      }
+      if (inside > 100) {
+        standing.add(id);
+      }
+    }
+  }
+  const hex = (set) =>
+    [...set]
+      .sort((a, b) => a - b)
+      .map((id) => id.toString(16))
+      .join();
+  must(
+    hex(standing) === hex(STANDING_PIECES),
+    'the pieces standing in the water are ' + hex(standing) + ', not ' + hex(STANDING_PIECES),
+  );
+  // (b) boats keep off what stands in the water and pass under the rest of a bridge; the game's
+  // own boats stop only at the pier bases and the marinas
+  const motion = new Motion(city, assets, editor, sim, { seed: 3 });
+  const pier = city.buildings.find(
+    (b) =>
+      b.fam === SEAPORT &&
+      sim.parts.pier.includes(b.id) &&
+      motion.boatWater(b.x - 1, b.y) &&
+      motion.boatWater(b.x + 1, b.y),
+  );
+  must(pier, 'no pier out in open water in Berlin');
+  must(!motion.boatWater(pier.x, pier.y), 'a boat may sail over a pier');
+  const game = new Motion(city, assets, editor, sim, { seed: 3, steerRound: false });
+  must(game.boatWater(pier.x, pier.y), "the game's boats are kept off a pier");
+  let frames = 0;
+  let closed = 0;
+  let under = 0;
+  for (let i = 0; i < 3000; i++) {
+    motion.tick(0.1);
+    for (const boat of motion.boats) {
+      const x = Math.floor(boat.x);
+      const y = Math.floor(boat.y);
+      frames++;
+      closed += motion.boatWater(x, y) ? 0 : 1;
+      under += editor.pieceAt(x, y) ? 1 : 0;
+    }
+  }
+  must(frames > 1000, 'too few boats out in Berlin: ' + frames);
+  must(closed === 0, 'a boat on a closed tile ' + closed + ' times');
+  must(under > 0, 'no boat passed under a bridge or a power line');
+  // (c) a ship's way goes round the piers and the pillars where the game's goes over them
+  const liverpool = start('Liverpool');
+  const sailing = new Motion(liverpool.city, assets, liverpool.editor, liverpool.sim, { seed: 3 });
+  sailing.craftSurvey();
+  let round = 0;
+  let ways = 0;
+  for (const g of sailing.harbours) {
+    const way = sailing.shipWay(g);
+    if (!way) {
+      continue;
+    }
+    ways++;
+    const theirs = liverpool.sim.seaWay(g.berth[0], g.berth[1], 256);
+    must(
+      way.every((k) => !sailing.craftClosed[k]),
+      'a way over what stands in the water at ' + g.berth,
+    );
+    round += theirs.some((k) => sailing.craftClosed[k]) ? 1 : 0;
+  }
+  must(round > 0, "no game's way in Liverpool crosses a pier");
+  // (d) a pier hides a boat behind it and not one in front of it
+  const surf = (() => {
+    const [cx, cy] = scene.point(pier.x + 0.5, pier.y + 0.5, city.waterAt(pier.x, pier.y));
+    const W = 500;
+    const H = 340;
+    const out = new Surface(W, H, Math.round(cx - W / 2), Math.round(cy - H / 2));
+    out.own = new Int32Array(W * H);
+    out.visible = scene.render(out);
+    return out;
+  })();
+  const art = assets.vehicleInfo.get(99).id;
+  const hidden = (x, y, dx, dy) => {
+    const h = city.waterAt(pier.x, pier.y);
+    motion.craftList = () => [{ x, y, h, dx, dy, ground: h, art, fade: 1, afloat: true }];
+    const { w, h: H, ox, oy, own, visible } = surf;
+    const list = motion.movers(scene, ox, oy, ox + w, oy + H);
+    const m = list.find((q) => q.afloat);
+    const px = surf.px.slice();
+    paintMovers(px, w, H, ox, oy, own, w, H, ox, oy, visible, [m]);
+    let over = 0;
+    let gone = 0;
+    for (let r = 0; r < m.sprite.h; r++) {
+      for (let c = 0; c < m.sprite.w; c++) {
+        const sx = m.x + c - ox;
+        const sy = m.y + r - oy;
+        const tag = sx >= 0 && sy >= 0 && sx < w && sy < H ? own[sy * w + sx] : 0;
+        if (m.sprite.px[r * m.sprite.w + c] >>> 24 === 255 && tag > 0) {
+          const item = visible[tag - 1].item;
+          if (item.ref && item.ref.fam === SEAPORT) {
+            over++;
+            gone += px[sy * w + sx] === surf.px[sy * w + sx] ? 1 : 0;
+          }
+        }
+      }
+    }
+    return { over, gone };
+  };
+  // along the pier (it runs along y, with water on both sides), on the far side of it and on the
+  // near side
+  const behind = hidden(pier.x - 0.45, pier.y + 0.5, 0, 1);
+  const before = hidden(pier.x + 1.45, pier.y + 2.5, 0, 1);
+  must(behind.over > 0 && behind.gone > behind.over * 0.5, 'a pier does not hide a boat behind it');
+  // (a pixel of the boat the same colour as the pier's under it counts as gone)
+  must(before.over > 0 && before.gone < before.over * 0.01, 'a pier hides a boat in front of it');
+  report.round = {
+    standing: standing.size + '/' + looked,
+    frames,
+    under,
+    ways,
+    round,
+    behind,
+    before,
+  };
+  console.log('10. round what stands in the water:', JSON.stringify(report.round));
 }
 console.log(JSON.stringify(report));
