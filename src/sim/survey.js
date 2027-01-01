@@ -1,5 +1,6 @@
 // The simulation's look at the city as it stands: what is built, what has power, what has water and
 // how far each tile is from a road.
+import { isBigMap } from '../city/map-sizes.js';
 import { BUY_POWER, BUY_WATER, SELL_POWER, SELL_WATER } from '../city/neighbors.js';
 import { WATER_NODE } from '../edit/tables.js';
 import {
@@ -20,6 +21,13 @@ import { DATED_KINDS } from './city-hall/building-figures.js';
 // The rounds the game grows a pipe network for before it stops looking (SIMUTIL.DLL 0x1000e9b9
 // passes 500 to 0x1000bbfc).
 const NETWORK_ROUNDS = 500;
+
+// The rounds for a map of `N` tiles a side.  A round takes the network one tile on, so 500 are
+// more than any of the game's maps needs and too few for a larger one, where a long pipe would
+// stop carrying water part of the way: there the rounds grow with the map, 500 for every 128
+// tiles of its side, as the copies of the game changed to run such maps have them
+// (docs/formats/BIG-MAPS-NOTES.md).
+const networkRounds = (N) => (isBigMap(N) ? (NETWORK_ROUNDS * N) / 128 : NETWORK_ROUNDS);
 
 // The game's way of growing a set of tiles over a bit map (SIMUTIL.DLL 0x1000bbfc for a pipe
 // network, 0x1000f163 and 0x1000f345 for the water spreading over it): a round adds every tile
@@ -598,7 +606,7 @@ export const surveying = {
         continue;
       }
       // the network: pipes joined to this source
-      const tiles = grow(N, network, [start.k], pipe, NETWORK_ROUNDS);
+      const tiles = grow(N, network, [start.k], pipe, networkRounds(N));
       result.networks++;
       const members = sources.filter((s) => network[s.k]);
       for (const k of tiles) {

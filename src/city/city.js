@@ -20,6 +20,7 @@ import { auraRecord, findAuraRecord, ownAuraRecord } from './aura-record.js';
 import { extend } from '../util/extend.js';
 import { readReplacementSet, SET_ENTRY } from './replacement-set.js';
 import { readBudgetSums } from './budget-sums.js';
+import { isMapSize } from './map-sizes.js';
 
 // The kinds of zone the budget's record keeps a tax rate for, the number of each one's valve and
 // the bytes of each (taxRateAt).
@@ -48,6 +49,9 @@ const LOANS_MOST = 64;
 // The bytes the land value layer keeps after its map: where its pass stands, the average and its
 // sums, and the average's history.
 const VALUE_TAIL = 154;
+// The bits of x and of y in a building's or a network piece's position word: eleven each, x from
+// bit 0 and y from bit 11, so a map may be 2,048 tiles a side (the game's own are 256 at most).
+const POS_XY = 0x7ff;
 
 // ---------- Saved city ----------
 export class City {
@@ -80,7 +84,12 @@ export class City {
       };
       this.sets = { building: setId(0), flora: setId(1), landscape: setId(2) };
     }
-    const raw = (this.raw = unpacked || refpack(file.get(cityEntry), 24));
+    // the city's data, packed, after 24 bytes of which the fifth word is its size unpacked: the
+    // whole size, where the packed data itself has room for 24 bits of it (a map of 896 tiles or
+    // more unpacks to over 16 MB)
+    const packed = file.get(cityEntry);
+    const whole = packed[16] | (packed[17] << 8) | (packed[18] << 16) | (packed[19] << 24);
+    const raw = (this.raw = unpacked || refpack(packed, 24, whole >>> 0));
     const view = (this.view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength));
     const marks = (this.marks = []);
     for (let i = 4; i + 4 <= raw.length; i++) {
@@ -92,11 +101,7 @@ export class City {
     for (const mark of marks) {
       const sizeA = view.getUint32(mark + 8, true);
       const sizeB = view.getUint32(mark + 12, true);
-      if (
-        raw[mark] === 3 &&
-        sizeA === sizeB &&
-        (sizeA === 64 || sizeA === 128 || sizeA === 192 || sizeA === 256)
-      ) {
+      if (raw[mark] === 3 && sizeA === sizeB && isMapSize(sizeA)) {
         gridMark = mark;
         this.N = sizeA;
         break;
@@ -205,8 +210,8 @@ export class City {
         const count = view.getUint32(at, true);
         at += 4 + 8 * count;
       }
-      building.x = building.pos & 0xff;
-      building.y = (building.pos >>> 11) & 0xff;
+      building.x = building.pos & POS_XY;
+      building.y = (building.pos >>> 11) & POS_XY;
       building.z = (building.pos >>> 22) & 0xff;
       building.w = building.flags & 0x3f;
       building.d = (building.flags >>> 6) & 0x3f;
@@ -241,8 +246,8 @@ export class City {
         const value = view.getUint32(recordAt + 4, true);
         this.nets[k].push({
           pos,
-          x: pos & 0xff,
-          y: (pos >>> 11) & 0xff,
+          x: pos & POS_XY,
+          y: (pos >>> 11) & POS_XY,
           z: (pos >>> 22) & 0xff,
           id: value & 0xffff,
           hi: value >>> 16,

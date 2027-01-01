@@ -42,7 +42,8 @@ run of objects, each beginning `u16 version, u16 2, EF BE AD DE`. In order:
    (`docs/systems/ROAD-WEAR-NOTES.md`). No tile holds more than one surface record, so a crossing is one piece.
 4. **The zone layer's grid**: a version-3 object `N, N`, then a byte a tile of trees (kind x 16 + size,
    `docs/systems/TREES-NOTES.md`), then a byte a tile of zone codes, then what the zone developers count as demand
-   met (`docs/systems/ZONE-DEVELOPER-NOTES.md`). N is 64, 128, 192 or 256.
+   met (`docs/systems/ZONE-DEVELOPER-NOTES.md`). N is 64, 128, 192 or 256 in the game's cities, and 512 to 1,024 in
+   those made by a copy of the game changed to allow larger maps ([`BIG-MAPS-NOTES.md`](BIG-MAPS-NOTES.md)).
 5. **The simulation's layers** after the grid: traffic, the funds, the dates, pollution, land value, crime, the
    neighbours, the residents and the rest. Terrain files label them in plain text ("Pollution Layer Start",
    "Residential / Commercial / Industrial Layer Start", each with an "... End"). The notes on each system say what
@@ -50,7 +51,8 @@ run of objects, each beginning `u16 version, u16 2, EF BE AD DE`. In order:
 
 ### Position, and which way the grids lie
 
-- **pos**: bits 0 to 7 x, bits 11 to 18 y, bits 22 to 29 height, bits 30 and 31 the piece's quarter-turn.
+- **pos**: bits 0 to 10 x, bits 11 to 21 y (the game's maps use the low eight of each, a larger map more:
+  [`BIG-MAPS-NOTES.md`](BIG-MAPS-NOTES.md)), bits 22 to 29 height, bits 30 and 31 the piece's quarter-turn.
 - The terrain and the tile planes are stored a quarter-turn from x and y: tile (x, y) is `plane[(N-1-x)*N + y]`,
   corner (x, y) is `land[(N-x)*(N+1) + y]`. With this mapping 99.9% of pieces sit at a height inside their tile's
   corner range, and no tree shares a tile with a building or road.

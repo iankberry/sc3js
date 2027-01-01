@@ -3,7 +3,11 @@
 // runs in a browser and in Node.  docs/formats/IXF-REFPACK-NOTES.md describes the format.
 
 // ---------- RefPack (EA "QFS", signature 10 FB) ----------
-export function refpack(src, pos = 0) {
+// Unpacks the RefPack data that starts at `pos` of `src`.  The data gives its unpacked size in three
+// bytes, so of a size of 16 MB or more only the low 24 bits; where what holds the data keeps the
+// whole size (a city file does, beside its data), `whole` is that size, used where its low 24 bits
+// are the data's own.
+export function refpack(src, pos = 0, whole = 0) {
   if (src[pos + 1] !== 0xfb) {
     throw new Error('not RefPack data');
   }
@@ -12,7 +16,8 @@ export function refpack(src, pos = 0) {
   if (flags & 1) {
     pos += 3;
   }
-  const size = (src[pos] << 16) | (src[pos + 1] << 8) | src[pos + 2];
+  const short = (src[pos] << 16) | (src[pos + 1] << 8) | src[pos + 2];
+  const size = whole > short && (whole & 0xffffff) === short ? whole : short;
   pos += 3;
   const out = new Uint8Array(size);
   let outPos = 0;
@@ -59,7 +64,8 @@ export function refpack(src, pos = 0) {
 }
 
 // Packs data as RefPack.  Greedy matching with short hash chains; any RefPack reader, the one above
-// included, unpacks it.
+// included, unpacks it.  The size it writes is the low 24 bits of the data's (all of it below
+// 16 MB), as the format has room for.
 export function refpackCompress(src) {
   const total = src.length;
   const out = new Uint8Array(total + (total >> 4) + 64);

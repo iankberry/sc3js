@@ -73,7 +73,8 @@ Europolis (it buys water; the port's buildings ask for 4 in 100 less than the ga
 ## What the port does (`src/sim/survey.js`, `flow`)
 
 All of the above. Sources go in the city's building order, then the bought edge tiles. The 500-round
-limit is kept. `sim.waterUse` holds each source's share for the Query window, and `stats.water` gains
+limit is kept on the game's maps; on a map larger than the game makes it is 500 for every 128 tiles of
+the map's side (`docs/formats/BIG-MAPS-NOTES.md`). `sim.waterUse` holds each source's share for the Query window, and `stats.water` gains
 `networks` and `short` (`wanted` is what the buildings in reach want, times the ordinances' factor).
 "City Needs More Water" goes by `short`, the tiles in reach of a pipe whose building went without, as
 the game's count does.

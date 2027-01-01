@@ -20,7 +20,8 @@ change.
 
 `u32 0x67, u32 4, "0.90", u32 packed length + 4, u32 unpacked length, u32 packed length + 4` (the first 12 bytes
 copied from the file), then the RefPack stream ([`IXF-REFPACK-NOTES.md`](IXF-REFPACK-NOTES.md)). All three sizes are
-written anew.
+written anew. The unpacked length here is the whole of it, also where the stream's own three bytes are too few
+(over 16 MB, a map of 896 tiles or more: [`BIG-MAPS-NOTES.md`](BIG-MAPS-NOTES.md)); the reader goes by it then.
 
 ## The unpacked data
 
@@ -61,6 +62,7 @@ city keeps and what is left out on purpose.
   ([`../systems/BUILD-MODE-NOTES.md`](../systems/BUILD-MODE-NOTES.md)).
 - `checks/checkroundtrip.mjs`: a city played here, saved and opened again loses nothing, and the files keep the
   shape of the game's own (`docs/reviews/ROUND-TRIP-NOTES.md`).
+- `checks/checkbigmaps.mjs`: the same for maps of 512 to 1,024 tiles ([`BIG-MAPS-NOTES.md`](BIG-MAPS-NOTES.md)).
 
 ## Open
 

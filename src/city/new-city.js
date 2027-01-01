@@ -1,5 +1,6 @@
 // A brand-new city, as the game's New City Options window and Terrain Edit screen make one: a city
-// file of any of the game's four sizes with generated ground (./terrain-generator.js), nothing
+// file of any of the game's four sizes (or of a size beyond them, ./map-sizes.js, laid out by the
+// same rules: docs/formats/BIG-MAPS-NOTES.md) with generated ground (./terrain-generator.js), nothing
 // built, the mayor's choices in its records.  docs/ui/NEW-CITY-NOTES.md says what is the game's and
 // what is estimated.
 //
@@ -21,6 +22,7 @@ import { landEditing } from '../edit/land.js';
 import { dayOf } from './calendar.js';
 import { City } from './city.js';
 import { packDirectory } from './directory.js';
+import { isBigMap } from './map-sizes.js';
 
 // The four sizes the window offers (SIMUI 0x1005eb40: Miniature, Small, Medium, Large).
 export const CITY_SIZES = [64, 128, 192, 256];
@@ -107,13 +109,15 @@ const joined = (parts) => {
 
 // The simulator's shuffled list of the squares of a side `w` (each once, as x << 8 | y), with the
 // square it covers in front: 0, w - 1, 0, w - 1, then w x w twice.  The game shuffles its own way
-// (not read); here a plain shuffle by `random`.
+// (not read); here a plain shuffle by `random`.  The list has a byte for x and a byte for y, so
+// past 256 squares a side each is written without its higher bits, as the files of maps that large
+// have them.
 function shuffled(w, random) {
   const head = u32s(0, w - 1, 0, w - 1, w * w, w * w);
   const list = new Uint16Array(w * w);
   for (let x = 0, k = 0; x < w; x++) {
     for (let y = 0; y < w; y++) {
-      list[k++] = (x << 8) | y;
+      list[k++] = ((x & 255) << 8) | (y & 255);
     }
   }
   for (let k = list.length - 1; k > 0; k--) {
@@ -358,7 +362,8 @@ function previewRecord(head, city, figures) {
 // ----- the simulator's record -----
 // The pattern's record with the map's sizes, the names, the date, the start year and the two
 // switches of the window (disasters, auto budget) written in (read at SIMCITY 0x1000351e; a new
-// city's is made at 0x10003b8b).
+// city's is made at 0x10003b8b).  The sizes are three numbers: the game's cities have the map's
+// side in all three, and the files of maps beyond the game's 256 in the middle one.
 function cardFor(card, { N, name, mayor, year, disasters, autoBudget }) {
   const view = new DataView(card.buffer, card.byteOffset, card.byteLength);
   const after = (at) => at + 4 + view.getUint32(at, true);
@@ -369,7 +374,8 @@ function cardFor(card, { N, name, mayor, year, disasters, autoBudget }) {
   at = after(at + 20);
   const sizes = card.slice(at, at + 12);
   new DataView(sizes.buffer).setUint32(0, N, true);
-  new DataView(sizes.buffer).setUint32(4, N, true);
+  new DataView(sizes.buffer).setUint32(4, isBigMap(N) ? 256 : N, true);
+  new DataView(sizes.buffer).setUint32(8, N, true);
   const names = after(after(at + 12));
   const rest = card.subarray(names + 4 * 4 + 3);
   const text = (s) => joined([u32s(s.length), Uint8Array.from(s, (ch) => ch.charCodeAt(0) & 255)]);

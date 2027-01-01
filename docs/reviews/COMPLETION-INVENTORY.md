@@ -193,6 +193,11 @@ stone corridor reverberation on half the horns, an estimate of the sound card's 
 - **Cities saved with sc3kre's mods** (`SAVED-CITY-NOTES.md`, `REWARDS-NOTES.md`): the mods' record of building
   styles and the landmark locks' entries in the rewards record are read past and written back as they came
   (`checkmodsaves`). Not tried on a city the modded game saved. S.
+- **Maps larger than the game's** (`BIG-MAPS-NOTES.md`): cities of 512 to 1,024 tiles a side, which sc3kre's
+  `sc3bigcity` and Te Tāone 3000 make, open, draw, play and save (`checkbigmaps`, `game-bigmaps`). Left: the larger
+  sizes in the New City Options window, with the generator's ground for them (M); a city written here opened in the
+  changed game, and one of theirs with something built past tile 255 read here (S each, with such a file); how a
+  full city of that size plays (not measured).
 - **Not counted here:** the Building Architect (`Baapp.exe`, `BACustom`, `BARender`) and the Scenario Creator
   (`ScenarioCreator`) are programs beside the game, not parts of it (`docs/ui/INTERFACE-NOTES.md`). Customize Your City reads
   what the first one makes. A native Mac app is not planned.

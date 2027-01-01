@@ -13,8 +13,16 @@
 //
 // Where the list stands is not in the file: the pass goes on after the square it was to work out
 // next (an estimate; the game's list keeps no place of its own).
+//
+// The game's list names a square in two bytes, so it can name 256 squares a side: a map of 512
+// tiles.  On a larger map (docs/formats/BIG-MAPS-NOTES.md) the file's list has the right count
+// but its squares are wrapped into that corner.  There the pass walks a list of its own that
+// names every square, and the city's list is written wrapped, as such a file has it.
 
 import { mulberry } from '../random.js';
+
+// The squares along a side the game's list can name.
+const LIST_SPAN = 256;
 
 // Methods of Sim (see ./sim.js).
 export const crimePass = {
@@ -66,12 +74,19 @@ export const crimePass = {
     const half = this.N >> 1;
     const fresh = this.services();
     const state = city.crimeState();
-    const order = this.crimeList || (this.crimeList = city.crimeOrder());
-    if (this.crimeNext === undefined) {
-      // go on after the square the file says is next
-      const at = order.findIndex((e) => e >> 8 === state.x >> 1 && (e & 255) === state.y >> 1);
-      this.crimeNext = at + 1;
+    // a square in the list: x in the high part, y in the low, a byte each in the game's list
+    const wide = half > LIST_SPAN;
+    const shift = wide ? 16 : 8;
+    const mask = wide ? 0xffff : 255;
+    if (!this.crimeList) {
+      this.crimeList = wide ? this.crimeWideList() : city.crimeOrder();
+      // go on after the square the file says is next (a list of our own starts at its head)
+      this.crimeNext = wide
+        ? 0
+        : 1 +
+          this.crimeList.findIndex((e) => e >> 8 === state.x >> 1 && (e & 255) === state.y >> 1);
     }
+    const order = this.crimeList;
     for (let done = 0; done < squares; done++) {
       const sx = Math.min(half - 1, state.x >> 1);
       const sy = Math.min(half - 1, state.y >> 1);
@@ -90,8 +105,8 @@ export const crimePass = {
         this.crimeNext = 0;
       }
       const next = order[this.crimeNext++];
-      state.x = (next >> 8) * 2;
-      state.y = (next & 255) * 2;
+      state.x = (next >>> shift) * 2;
+      state.y = (next & mask) * 2;
     }
     city.setCrimeState(state);
   },
@@ -109,7 +124,25 @@ export const crimePass = {
       order[k] = order[other];
       order[other] = kept;
     }
-    this.city.setCrimeOrder(order);
+    // a list of our own goes to the city as the game would have it: each square in two bytes
+    this.city.setCrimeOrder(
+      order instanceof Uint32Array
+        ? Uint16Array.from(order, (e) => (((e >>> 16) & 255) << 8) | (e & 255))
+        : order,
+    );
+  },
+
+  // The list of a map too large for the game's: every square once (x << 16 | y), shuffled.
+  crimeWideList() {
+    const half = this.N >> 1;
+    const order = new Uint32Array(half * half);
+    for (let x = 0, k = 0; x < half; x++) {
+      for (let y = 0; y < half; y++) {
+        order[k++] = (x << 16) | y;
+      }
+    }
+    this.crimeShuffle(order);
+    return order;
   },
 
   // One whole round at once: every square worked out as the city stands, and the average with it.

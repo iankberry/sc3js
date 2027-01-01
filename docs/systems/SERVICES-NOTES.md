@@ -101,7 +101,9 @@ Read in `SIMSERV.DLL`:
   average byte, the crime history, then the list (a head, the count twice, a 16-bit number a square: y in the low
   byte, x in the high), a plane and the cached table. The port reads and writes the map, the pass and the list in
   the file (`src/city/crime-record.js`), so a city opened here reads the crime the game saved and saves its own,
-  and its land value starts from the game's figure.
+  and its land value starts from the game's figure. The list's two bytes name 256 squares a side, a map of 512
+  tiles: on a larger map, which only a changed copy of the game makes, the pass walks a list of its own
+  (`docs/formats/BIG-MAPS-NOTES.md`).
 
 Against the game's saved crime maps (25 cities, `checks/checkservices.mjs`): 80.7% of squares exactly the game's;
 the mean error 1.34 points. Madrid (and Rags To Riches, the same map) is the worst, about 5.5 points, the game's
