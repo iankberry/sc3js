@@ -8,6 +8,7 @@ What matters most for any of them is whether a city file can carry what the port
 | --- | --- | --- |
 | Clean industry and farm zones (`zones`) | Four more industrial zones: light, medium and dense clean industry, and farms. Only clean works grow on the first three, only farms on the fourth; they answer the same industrial demand. | The game's industrial developer draws among dirty and clean classes by its chances, and starts a farm only on light industry where the air and water allow, falling back to other industry. In the game the tagged zones are plain industry. |
 | Undo and redo (`undo`, game page only) | Ctrl+Z (⌘Z) takes back the last change made with a tool, price included; Shift+Ctrl+Z (⇧⌘Z) makes it again; up to 60 changes. | The game has no undo. |
+| Larger maps (`bigmaps`, game page only) | A fifth size in New City Options, Huge, with a slider from 512 to 1,024 tiles a side. | The game's largest map is 256 tiles. |
 
 ## The switch
 
@@ -178,3 +179,12 @@ zone) is refused with the game's refusal sound, and the history before it is dro
 city file. `game-undo` lays zones and takes them back and makes them again with the switch off and on, with money
 coming in between, after ten days of the simulation growing buildings elsewhere, refuses one whose tile was changed
 since, and takes a road and a bulldozed building back to the city exactly as it was.
+
+## Larger maps
+
+`game/start/new-city-window.js` (`addHugeSize`), `city/map-sizes.js`; everything about such a map and its file is in
+[`../formats/BIG-MAPS-NOTES.md`](../formats/BIG-MAPS-NOTES.md). The switch adds only the choice to New City
+Options: a city of such a size opens, plays and saves whether it is on or off. The file is the game's own layout
+with a larger size, as the copies of the game changed to run such maps save one, so nothing of the port's own goes
+into it; the original game cannot open it. `game-bigmaps` part 6 looks at the window with the switch off and on and
+makes a city of 640 tiles.

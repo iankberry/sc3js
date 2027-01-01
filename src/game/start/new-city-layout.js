@@ -91,6 +91,10 @@ export const NEW_AT = {
     [108, 243],
     [108, 261],
   ],
+  // beyond the game (app/extensions.js 'bigmaps'): a fifth size under the game's four, and under
+  // it, beside the two tick boxes, the slider that picks how large (its x, y and width)
+  huge: [108, 279],
+  hugeSlider: [111, 294, 100],
   // City Options only: the box of the city's description, in place of the difficulty's choices
   // and 16 under its label, as a name's field is under its own (SIMUI 0x1005b287: 190 by 144)
   description: [23, 132, 190, 144],
@@ -174,6 +178,10 @@ export const NEW_DEFAULTS = {
 
 // The longest name the window takes (the card keeps a city's name in at most 0x7f letters).
 export const NAME_MOST = 0x7f;
+
+// The words of the fifth size's radio button, beyond the game: our own, with the tiles along a
+// side the slider has picked.
+export const hugeWords = (size) => 'Huge (' + size + ')';
 
 // The words of a difficulty's radio button: the game's "%s" filled with the money.
 export const levelWords = (text, money) => String(text || '').replace('%s', money);
