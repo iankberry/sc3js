@@ -1,13 +1,13 @@
 # Running the checks and browser tests
 
-There are 102 Node checks (`checks/check*.mjs`) and 79 browser tests (`tests/*.mjs`, 38 of them named
+There are 103 Node checks (`checks/check*.mjs`) and 84 browser tests (`tests/*.mjs`, 39 of them named
 `game-*`, which open the game page; the rest open the viewer). `run.mjs` runs them side by side, slowest first,
 and, when asked, only the ones a change can reach.
 
 The viewer's tests open it with `?game`, which turns on every one of the game's mechanics that the sandbox leaves
 off (`docs/ui/VIEWER-NOTES.md`), so that they test the game's rules; a test that wants one off turns its switch off.
 
-A full run (`npm run verify`, 176 jobs) takes 14 to 15 minutes on a 12-core Mac. Its length is set by a few
+A full run (`npm run verify`, 187 jobs) takes 14 to 15 minutes on a 12-core Mac. Its length is set by a few
 long checks, `checkscenarios` above all, not by the number of jobs: see "What is slow" below.
 
 ## The commands

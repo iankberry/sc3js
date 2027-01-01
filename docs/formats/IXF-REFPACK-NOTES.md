@@ -22,7 +22,9 @@ Used by `.ixf .dat .sc3 .sct .st3 .snr .bld`.
 Electronic Arts' "QFS" compression, signature `10 FB`. Used for sprites, interface pictures and saved cities.
 
 - Header: a flags byte and `FB`; if bit 0 of the flags is set, 3 more bytes follow; then the unpacked size as 3
-  bytes, big-endian.
+  bytes, big-endian. Data of 16 MB or more (a city on a map of 896 tiles or more,
+  [`BIG-MAPS-NOTES.md`](BIG-MAPS-NOTES.md)) has the low 24 bits of its size there; `refpack` takes the whole size
+  from its caller, who reads it beside the data (a city's big chunk keeps it in its head).
 - Then control codes, each giving a run of literal bytes and a copy from earlier output:
 
 | First byte | Bytes | Literals | Copy length | Distance |

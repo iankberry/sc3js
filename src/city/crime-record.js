@@ -132,7 +132,9 @@ export function ownCrimeRecord(N) {
   const order = new Uint16Array(half * half);
   for (let x = 0, k = 0; x < half; x++) {
     for (let y = 0; y < half; y++) {
-      order[k++] = y | (x << 8);
+      // a byte each, as the file has them: on a map over 512 tiles the pass keeps a list of its
+      // own (sim/services/crime-pass.js)
+      order[k++] = (y & 255) | ((x & 255) << 8);
     }
   }
   return {

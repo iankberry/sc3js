@@ -31,7 +31,7 @@ estimates.
 - [The settings files](formats/SETTINGS-NOTES.md): `SYS.PAK`'s INI files, how the game reads a number, where the
   figures are.
 - [The saved city's layout](formats/SAVED-CITY-NOTES.md), [the simulation's maps in it](systems/SAVED-MAPS-NOTES.md),
-  and [writing a city file](formats/CITY-WRITING-NOTES.md).
+  [writing a city file](formats/CITY-WRITING-NOTES.md) and [maps larger than the game's](formats/BIG-MAPS-NOTES.md).
 - [Scenario files](formats/SCENARIO-FILES-NOTES.md): the `.SNR` file, its script and its 75 commands.
 
 ## The city view and building
