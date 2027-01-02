@@ -56,8 +56,10 @@ the date, the funds and the neighbours.
   record where it stands once the objects are laid out for the size; without them, with the terrain's old list
   copied, the game's loader very probably could not open such a city. The rules for records inside an object are in
   `INNER_RECORDS`; the reasons in `docs/reviews/ROUND-TRIP-NOTES.md`.
-- **Sizes** 64, 128, 192, 256 (Miniature, Small, Medium, Large: SIMUI `0x1005eb40`). `makeCity` also lays out the
-  sizes beyond the game, 512 to 1,024, which the window does not offer (`docs/formats/BIG-MAPS-NOTES.md`).
+- **Sizes** 64, 128, 192, 256 (Miniature, Small, Medium, Large: SIMUI `0x1005eb40`). Beyond the game, with
+  "Larger maps" switched on: a fifth, Huge, at `[108, 279]` under Large, and its slider beside the two tick boxes,
+  for 512 to 1,024 tiles (`docs/formats/BIG-MAPS-NOTES.md`). The generator halves the ground once more past 512
+  tiles and cuts a river along four times the points.
 - **Funds** easy §50,000, medium §20,000, hard §10,000 as a loan. The game sets hard's funds to 0 and takes a
   §10,000 loan (SIMCITY `0x10003dfb` to `0x10003e2b`). The page does the same (`hardLoan` in
   `sim/city-hall/year-end.js`; see `docs/systems/YEAR-END-NOTES.md`).

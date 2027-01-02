@@ -3,7 +3,7 @@
 The game makes maps of 64, 128, 192 and 256 tiles a side. Players have gone past that by changing the game itself:
 the sc3kre project's `sc3bigcity` and Te Tāone 3000's "Big Cities" both make square maps of **512, 640, 768, 896
 and 1,024** tiles. Such a city is saved in the game's own layout with a larger size in it, and the original game
-cannot open it. The port reads, draws, plays and writes these cities. The sizes are in `src/city/map-sizes.js`
+cannot open it. The port reads, draws, plays and writes these cities, and makes new ones. The sizes are in `src/city/map-sizes.js`
 (`GAME_SIZES`, `BIG_SIZES`, `isMapSize`, `isBigMap`).
 
 Both projects were read for what they say and do. No code of either is in the port.
@@ -16,7 +16,8 @@ held against a city of the same size made here from one of the game's terrains (
 - **The container** is the game's: the same entries, the city's data in the big chunk
   ([`SAVED-CITY-NOTES.md`](SAVED-CITY-NOTES.md)).
 - **The size** is in the tile grid's head (`N, N`) as always. The simulator's record (`617E198D`) has three sizes:
-  `N, N, N` in every city of the game's, `N, 256, N` in these.
+  `N, N, N` in every city of the game's, `N, 256, N` in these (the middle one is the range of heights, which
+  `sc3bigcity` holds at 256).
 - **Every object has the length the game's rules give for that N.** The rules the port lays a new city out by
   ([`../ui/NEW-CITY-NOTES.md`](../ui/NEW-CITY-NOTES.md)), read from the game's files of 256 and 192 tiles, give
   each of the 39 objects of these files its length, but for the plain-text labels a terrain file has and a city
@@ -59,7 +60,9 @@ terrain generator (a finer grid past 512 tiles and more samples along a river). 
 | Water (`sim/survey.js`) | A pipe network is grown for 500 rounds on the game's maps ([`../systems/WATER-SHARING-NOTES.md`](../systems/WATER-SHARING-NOTES.md)); on a larger map for 500 x N / 128, as `sc3bigcity` does, so that a long pipe carries water to its end. |
 | Power | Nothing: the port's power spread has no limit of rounds. |
 | Drawing | Nothing: the view draws only what is in the window, and the whole picture's size is the map's tiles at the zoom (8 pixels a tile across at the smallest zoom, 128 at the largest). |
-| A new city (`city/new-city.js`) | `makeCity` lays a city out at any of the nine sizes: the lists cut to two bytes, the record's sizes `N, 256, N`. The New City Options window does not offer the larger sizes. |
+| A new city (`city/new-city.js`) | `makeCity` lays a city out at any of the nine sizes: the lists cut to two bytes, the record's sizes `N, 256, N`. |
+| The generator (`city/terrain-generator.js`) | Past 512 tiles the ground is halved nine times, not eight, and a river is cut along 4,096 points, not 1,024: the two changes `sc3bigcity` makes. Eight halvings reach every corner only up to 512 tiles; on a larger map three corners in four stayed at height 0. Up to 512 tiles the same seed gives the ground it always gave. |
+| New City Options (`game/start/new-city-window.js`) | With "Larger maps" switched on in the settings window's "Beyond the game" page (`app/extensions.js`, `bigmaps`), a fifth size, Huge, under the game's four, and a slider that shows while it is chosen and picks 512, 640, 768, 896 or 1,024, as `sc3bigcity`'s window has them. The words are the port's own. With the switch off the window is the game's. |
 
 A city of the game's own sizes is read, played and written as before: its record's sizes are written `N, N, N`
 (a city made here from a pattern of another size used to keep the pattern's third).
@@ -83,19 +86,20 @@ fastest speed passes as many days a second as in one of the game's cities.
 
 ## Not built
 
-- The larger sizes in the New City Options window.
-- The generator's ground at these sizes: the game's rule starts the low points of its first grid at `0x60` less a
-  quarter of the map's side, which is below nothing past 384 tiles, so the land comes out at height 0 and under
-  water ([`../ui/NEW-CITY-NOTES.md`](../ui/NEW-CITY-NOTES.md)). `sc3bigcity` changes the generator for this.
+- A zoom that shows the whole of such a map: at the smallest the map is 8 pixels a tile across, 8,192 for 1,024
+  tiles, so the Terrain Edit screen and the city view show a part of it.
+- Opening such a city does not need the switch, and does not turn it on.
 
 ## Checked
 
 - `checks/checkbigmaps.mjs`: the sizes; a city made at each of the five sizes (its size, the record's sizes, its
   lists, written and read back, the packed size past 16 MB); a town past tile 256 of a map of 512 and past tile
   512 of a map of 768 grows, has crime counted and is saved with every building and piece where it was; a pipe 620
-  tiles long carries water to its end. It needs no file of a larger map. Where there are some (the folder named by
+  tiles long carries water to its end; the generator's ground at each size has a height at every corner and a
+  river that crosses the map unbroken. It needs no file of a larger map. Where there are some (the folder named by
   `SC3K_BIG_CITIES`, or `local/big-maps/` at the top of the repository, which is never committed), each is read,
   held against a city made here and written back.
 - `tests/game-bigmaps.mjs`: a city of 768 tiles made by the test opens on the game page through Open Other File,
   every zoom draws, a zone clicked past tile 700 lands on its tile, the clock runs and buildings go up, and it is
-  kept in the browser and shown in the Load window.
+  kept in the browser and shown in the Load window. New City Options has four sizes with the switch off and Huge
+  with its slider with it on; a city of 640 tiles goes through Terrain Edit and opens.

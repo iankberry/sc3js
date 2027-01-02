@@ -9,6 +9,11 @@
 //  3. A zone clicked onto a tile past tile 512 lands on that tile.
 //  4. The clock runs: days pass and buildings go up in the town.
 //  5. Ctrl + S keeps it in the browser, and the Load window shows its map and figures.
+//  6. New City Options has the game's four sizes until "Larger maps" is switched on in our
+//     settings window (app/extensions.js 'bigmaps').  Then it has a fifth, Huge, whose slider
+//     shows once it is chosen and picks 512 to 1,024 tiles; the tick leads to the Terrain Edit
+//     screen on ground of that size, every corner with a height and some of it under water, and
+//     Accept this Terrain opens the city.
 // usage: python3 serve.py, then node tests/game-bigmaps.mjs [page]
 // Functions and values of the page itself, used inside p.evaluate (the page is one script, so they
 // are its globals).
@@ -297,6 +302,105 @@ await p.waitForTimeout(500);
       /\d/.test(words('figure1')),
     'Ctrl + S keeps it in the browser, and the Load window shows it with its figures',
     ['folders', 'files', 'figure1', 'figure5'].map(words),
+  );
+}
+
+// ----- 6. a new city of a larger size -----
+await p.keyboard.press('Escape');
+await frame();
+// the sizes New City Options offers, and whether the slider of the fifth shows
+const sizes = async () => {
+  const win = await piece('newcity');
+  const slider = await p.evaluate(() => {
+    const found = window.sc3kui.desk.find('newcity').controls.find((c) => c.name === 'hugesize');
+    return found ? !found.hidden : null;
+  });
+  return {
+    radios: win.controls.filter((c) => /^size/.test(c.name)).map((c) => c.name),
+    words: (win.controls.find((c) => c.name === 'sizehuge') || {}).words,
+    slider,
+  };
+};
+await p.keyboard.press('Control+n');
+await up('newcity');
+const plain = await sizes();
+check(
+  plain.radios.join() === 'size64,size128,size192,size256' && plain.slider === null,
+  'New City Options has the game’s four sizes while the switch is off',
+  plain,
+);
+await click('newcity', 'close');
+await p.click('#gear');
+await p.click('#tabextras');
+const wasOn = await p.isChecked('#extension-bigmaps');
+await p.click('#extension-bigmaps');
+await p.click('#oursclose');
+await p.keyboard.press('Control+n');
+await up('newcity');
+const offered = await sizes();
+await click('newcity', 'sizehuge');
+const chosen = await sizes();
+// a click a quarter of the way along the slider: the second of its five sizes
+{
+  const slider = await control('newcity', 'hugesize');
+  await p.mouse.click(slider.x + 10 + (slider.w - 20) / 4 + 0.3, slider.y + slider.h / 2 + 0.3);
+  await frame();
+}
+const slid = await sizes();
+await click('newcity', 'size256');
+const back = await sizes();
+await click('newcity', 'sizehuge');
+check(
+  !wasOn &&
+    offered.radios.join() === 'size64,size128,size192,size256,sizehuge' &&
+    offered.words === 'Huge (512)' &&
+    offered.slider === false &&
+    chosen.slider === true &&
+    slid.words === 'Huge (640)' &&
+    back.slider === false &&
+    (await sizes()).slider === true,
+  'switched on, it has a fifth, Huge, whose slider shows while it is chosen and picks the size',
+  [wasOn, offered, chosen, slid, back],
+);
+await click('newcity', 'ok');
+await p.waitForFunction(() => window.sc3kui.desk.find('terrainedit'), null, { timeout: 120000 });
+await frame();
+{
+  const ground = await p.evaluate(() => {
+    const made = window.sc3k.city;
+    let empty = 0;
+    let wet = 0;
+    for (let k = 0; k < made.land.length; k++) {
+      empty += made.land[k] ? 0 : 1;
+      wet += made.water[k] > made.land[k] ? 1 : 0;
+    }
+    return { N: made.N, corners: made.land.length, empty, wet };
+  });
+  check(
+    ground.N === 640 &&
+      ground.corners === 641 * 641 &&
+      ground.empty === 0 &&
+      ground.wet > 0 &&
+      ground.wet < ground.corners / 2,
+    'the tick leads to Terrain Edit on ground of 640 tiles: a height at every corner, some water',
+    ground,
+  );
+}
+await click('terrainedit', 'accept');
+await frame();
+{
+  const state = await p.evaluate(() => ({
+    N: window.sc3k.city.N,
+    ready: !!(window.sc3k.sim && window.sc3k.sim.ready),
+    windows: window.sc3kui.desk.tree().map((w) => w.name),
+  }));
+  check(
+    state.N === 640 &&
+      state.ready &&
+      state.windows.includes('toolbar') &&
+      !state.windows.includes('terrainedit'),
+    'Accept this Terrain opens the city of 640 tiles with the frame up',
+    state,
   );
 }
 

@@ -3,6 +3,7 @@
 // picture of the city to be.  Laid out as on film (new-city-layout.js; docs/ui/NEW-CITY-NOTES.md
 // says what is measured and what is estimated).  Its tick hands the choices on; its X goes back to
 // the menu.
+import { extensionOn } from '../../app/extensions.js';
 import { state } from '../../app/state.js';
 import {
   Control,
@@ -13,11 +14,13 @@ import {
   PillButton,
   Plate,
   Radio,
+  Slider,
   StripButton,
   TickBox,
 } from '../../gameui/controls.js';
 import { GameWindow } from '../../gameui/desk.js';
 import { canvasOf } from '../../gameui/paint.js';
+import { BIG_SIZES, isBigMap } from '../../city/map-sizes.js';
 import { START_FUNDS } from '../../city/new-city.js';
 import { emptyReplacementSet } from '../../city/replacement-set.js';
 import {
@@ -30,6 +33,7 @@ import {
   SCHEME_FILE,
   SCHEME_TABLE,
   SCHEME_TEXT,
+  hugeWords,
   levelWords,
 } from './new-city-layout.js';
 import { openManager } from '../buildings/manager-window.js';
@@ -148,7 +152,7 @@ export function openNewCityWindow(desk, start, back = null, cityOptions = null, 
   } else {
     // the builder's flags (SIMUI.DLL 0x1005b842 to 0x1005b862): the difficulty in modes 1 to 3,
     // the start date in 1 and 3, the size in 1 alone
-    addNewCityChoices(win, words, choice, {
+    addNewCityChoices(win, desk, words, choice, {
       date: mode === 'new' || mode === 'terrain',
       size: mode === 'new',
     });
@@ -205,7 +209,7 @@ function addDescription(win, label, choice) {
 
 // The New City window's own choices: the difficulty, the start date and the map's size (`shown`
 // says which of the last two the mode has).
-function addNewCityChoices(win, words, choice, shown = { date: true, size: true }) {
+function addNewCityChoices(win, desk, words, choice, shown = { date: true, size: true }) {
   // the difficulty, with the money each starts with (hard's is borrowed)
   win.add(new Label(...NEW_AT.difficulty, words(NEW_TEXT.difficulty)), 'difficultylabel');
   const level = {
@@ -250,6 +254,34 @@ function addNewCityChoices(win, words, choice, shown = { date: true, size: true 
   [64, 128, 192, 256].forEach((value, i) => {
     win.add(new Radio(...NEW_AT.sizes[i], words(NEW_TEXT.sizes[i]), size, value), 'size' + value);
   });
+  if (extensionOn('bigmaps')) {
+    addHugeSize(win, desk, size);
+  }
+}
+
+// Beyond the game: a fifth size, Huge, for a map larger than the game makes, and a slider that
+// picks its side among those such maps have (city/map-sizes.js).  The slider shows only while
+// Huge is chosen.  `size` is the set the four sizes' radio buttons share.
+function addHugeSize(win, desk, size) {
+  const first = BIG_SIZES[0];
+  const huge = win.add(new Radio(...NEW_AT.huge, hugeWords(first), size, first), 'sizehuge');
+  const slider = win.add(
+    new Slider(...NEW_AT.hugeSlider, 0, BIG_SIZES.length - 1, 0, (step) => {
+      huge.value = BIG_SIZES[step];
+      huge.text = hugeWords(huge.value);
+      huge.sized = false;
+      size.value = huge.value;
+      size.change(huge.value);
+    }),
+    'hugesize',
+  );
+  slider.hidden = true;
+  const chosen = size.change;
+  size.change = (value) => {
+    chosen(value);
+    slider.hidden = !isBigMap(value);
+    desk.touch();
+  };
 }
 
 // The three choosers of the add-on sets, the picture of what they choose and the buildings of the

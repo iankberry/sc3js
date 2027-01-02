@@ -30,6 +30,16 @@ export const EXTENSIONS = [
       'comes down, a fire or a disaster), the changes before it stay. Nothing goes into a city file.',
     page: 'game',
   },
+  {
+    id: 'bigmaps',
+    name: 'Larger maps',
+    about:
+      'A fifth size in New City Options, Huge, with a slider from 512 to 1,024 tiles a side (the ' +
+      'game’s largest map is 256). Such a city is saved as the copies of the game changed to run ' +
+      'larger maps save one, and the original game cannot open it. Cities of those sizes open ' +
+      'whether this is on or off.',
+    page: 'game',
+  },
 ];
 
 // The extensions a page has: the viewer, `page` 'viewer', leaves out those of the game page.

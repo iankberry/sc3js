@@ -212,7 +212,10 @@ export function generateTerrain(options) {
       halve(im, jm, i1, j1, s, depth - 1);
     }
   };
-  halve(0, 0, size, size, size, 8);
+  // eight halvings reach every corner of a map of up to 512 tiles.  A larger one, which only a
+  // copy of the game changed for such maps makes, is halved once more there, or three corners in
+  // four would be left at nothing (docs/formats/BIG-MAPS-NOTES.md)
+  halve(0, 0, size, size, size, size > 512 ? 9 : 8);
 
   // the sea: a height under which a share of the corners lies, by the water slider and the coasts
   const counts = new Uint32Array(256);
@@ -384,8 +387,10 @@ export function generateTerrain(options) {
         cap = (cap + (cap < sea ? 2 : 1)) & 0xff;
       } while (i >= 0 && j >= 0 && i < C && j < C && cap < 0xfc);
     };
-    // 0x10018c30: 1,024 points along the curve
-    const POINTS = 0x400;
+    // 0x10018c30: 1,024 points along the curve; four times as many on a map of more than 512
+    // tiles, as the changed game has them (there the river came out in dashes with fewer)
+    const ramp = size > 512 ? 12 : 10;
+    const POINTS = 1 << ramp;
     const dt = 1 / POINTS;
     let t = dt;
     let last = null;
@@ -401,7 +406,7 @@ export function generateTerrain(options) {
         continue;
       }
       last = [i, j];
-      const bed = ((((depthB - depthA) * n) >>> 10) + depthA) & 0xff;
+      const bed = ((((depthB - depthA) * n) >>> ramp) + depthA) & 0xff;
       carve(i, j, -1, 0, (random.range(0, 3) + bed) & 0xff);
       carve(i, j, 1, 0, (random.range(0, 3) + bed) & 0xff);
       carve(i, j, 0, -1, (random.range(0, 3) + bed) & 0xff);

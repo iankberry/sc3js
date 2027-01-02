@@ -17,7 +17,9 @@
 //     every square: crime is still counted there (the pass walks a list of its own), and the
 //     file still gets a list of two bytes a square.
 //  5. Water through a pipe longer than the game's 500 rounds reaches the far end on a map of 768.
-//  6. Files a changed copy of the game saved (SC3K_BIG_CITIES, or local/big-maps/ at the top of
+//  6. The generator's ground on the larger sizes: no corner is left at nothing (the game's eight
+//     halvings reach every corner only up to 512 tiles), and a river crosses the map unbroken.
+//  7. Files a changed copy of the game saved (SC3K_BIG_CITIES, or local/big-maps/ at the top of
 //     the repository; SKIP without them): each reads with a size beyond the game's, its objects
 //     have the lengths and its records the places that a city made here has but for the objects
 //     that hold lists of their own, and written back unchanged it unpacks to the same bytes.
@@ -29,6 +31,7 @@ import { fileURLToPath } from 'node:url';
 import { City } from '../src/city/city.js';
 import { BIG_SIZES, GAME_SIZES, isBigMap, isMapSize } from '../src/city/map-sizes.js';
 import { isTemplate, layOut, makeCity } from '../src/city/new-city.js';
+import { RIVER_ACROSS_J, generateTerrain } from '../src/city/terrain-generator.js';
 import { Editor } from '../src/edit/editor.js';
 import { Sim } from '../src/sim/sim.js';
 import { loadAssets } from './render-node.mjs';
@@ -304,7 +307,62 @@ for (const [size, far, X] of [
   );
 }
 
-// ----- 6. files a changed copy of the game saved -----
+// ----- 6. the generator's ground -----
+// Whether the water of generated ground joins the map's first edge along j to its last, going
+// from wet corner to wet corner beside it.
+const crossed = (made) => {
+  const C = made.corners;
+  const wet = (k) => made.water[k] > made.land[k];
+  const seen = new Uint8Array(C * C);
+  const queue = [];
+  for (let i = 0; i < C; i++) {
+    if (wet(i * C)) {
+      seen[i * C] = 1;
+      queue.push(i * C);
+    }
+  }
+  while (queue.length) {
+    const k = queue.pop();
+    const i = Math.trunc(k / C);
+    const j = k % C;
+    if (j === C - 1) {
+      return true;
+    }
+    for (const [di, dj] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      const next = (i + di) * C + j + dj;
+      if (i + di >= 0 && i + di < C && j + dj >= 0 && j + dj < C && !seen[next] && wet(next)) {
+        seen[next] = 1;
+        queue.push(next);
+      }
+    }
+  }
+  return false;
+};
+for (const size of BIG_SIZES) {
+  const river = generateTerrain({
+    size,
+    seed: 4242,
+    hills: 0x40,
+    water: 0x10,
+    trees: 0x40,
+    features: RIVER_ACROSS_J,
+    difficulty: 2,
+  });
+  const empty = river.land.reduce((sum, h) => sum + (h ? 0 : 1), 0);
+  const wet = river.land.reduce((sum, h, k) => sum + (river.water[k] > h ? 1 : 0), 0);
+  check(
+    empty === 0 && wet > 0 && wet < river.land.length / 4 && crossed(river),
+    'generated ground of ' + size + ': every corner has its height, and the river crosses the map',
+    [empty, wet, crossed(river)],
+  );
+}
+
+// ----- 7. files a changed copy of the game saved -----
 {
   const folder = process.env.SC3K_BIG_CITIES || LOCAL;
   const files = fs.existsSync(folder) ? cityFiles(folder) : [];

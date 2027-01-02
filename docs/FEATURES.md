@@ -109,7 +109,7 @@ build, or rests on estimates, is in [`reviews/COMPLETION-INVENTORY.md`](reviews/
 - **Scenarios**: all thirteen play by their scripts in the game's windows, and can be saved part way
   ([`systems/SCENARIO-NOTES.md`](systems/SCENARIO-NOTES.md), [`formats/SCENARIO-FILES-NOTES.md`](formats/SCENARIO-FILES-NOTES.md)).
 - **Beyond the game**, opt-in: clean industry and farm zones, and undo and redo on the game page ([`systems/EXTENSIONS-NOTES.md`](systems/EXTENSIONS-NOTES.md)).
-- **Maps larger than the game's**: cities of 512 to 1,024 tiles a side, as the copies of the game changed to allow them save them, open, play and save ([`formats/BIG-MAPS-NOTES.md`](formats/BIG-MAPS-NOTES.md)).
+- **Maps larger than the game's**: cities of 512 to 1,024 tiles a side, as the copies of the game changed to allow them save them, open, play and save, and with the opt-in "Larger maps" New City Options makes one ([`formats/BIG-MAPS-NOTES.md`](formats/BIG-MAPS-NOTES.md)).
 
 ## Advisers, news and data
 
